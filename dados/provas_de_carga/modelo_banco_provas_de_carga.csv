@@ -1,0 +1,2 @@
+id;fonte;referencia;cidade;uf;tipo_estaca;diametro_m;comprimento_m;sondagem_id;distancia_sondagem_m;ensaio;carga_maxima_kN;recalque_maximo_mm;rompeu;criterio_ruptura;resistencia_medida_kN;nega_mm;formula_dinamica;observacoes
+EX-001;exemplo;;Belo Horizonte;MG;helice continua;0,40;12,0;SP-01;3,5;estatica;1600;18,2;nao;NBR 6122 convencional;;;;linha de exemplo: apagar
