@@ -175,35 +175,86 @@ def test_leitura_brasileira_e_erros():
         eq.cargas_por_estaca(est, df)
 
 
-# ---------- app ----------
-def _abrir():
-    teste = pytest.importorskip("streamlit.testing.v1")
-    pytest.importorskip("reportlab")
-    app = Path(__file__).parents[1] / "apps" / "aoki_probabilistico" / "app.py"
-    return teste.AppTest.from_file(str(app), default_timeout=120).run()
+# ---------- app e memória de cálculo ----------
+def _analise(**k):
+    from apps.aoki_probabilistico import analise as A
+    return A.analisar({**A.exemplo(), **k})
 
 
-def _clicar(at, rotulo):
-    return next(b for b in at.button if b.label == rotulo).click().run()
+@pytest.mark.parametrize("k", [{"metodo": m} for m in METODOS] + [
+    {"fonte": "cravacao", "tipo": "pré-moldada", "formula": f, "equivalente": q} for f, q in (("Brix", True), ("Holandeses", False))]
+    + [{"tipo": "pré-moldada", "secao": "quadrada", "tres_valores": False, "vies_auto": False, "vies_cv": "0,2"}])
+def test_memoria_nos_tres_formatos(k, tmp_path):
+    from apps.aoki_probabilistico.memoria import montar
+    from relatorio import gerar
+    c = _analise(**k)
+    doc = montar(c)
+    arqs = gerar(doc, tmp_path)
+    assert arqs["pdf"].read_bytes()[:5] == b"%PDF-" and arqs["docx"].read_bytes()[:2] == b"PK"
+    pagina = arqs["html"].read_text(encoding="utf-8")
+    assert "Passo 10" in pagina and "nan" not in " ".join(str(b[1:]) for b in doc.blocos if b[0] != "img")
+    citados = " ".join(str(b) for b in doc.blocos if b[0] in ("p", "tab"))
+    for r in doc.refs:  # toda referência é citada no texto
+        autor = r.split(",")[0].split(".")[0].split(";")[0]
+        chave = {"ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS": "abnt"}.get(autor, autor.lower())
+        assert chave in citados.lower(), autor
 
 
-def test_app_projeto_e_relatorio():
-    at = _abrir()
-    assert not at.exception and not at.error
-    at = _clicar(at, "Gerar relatório")
-    assert not at.exception
-    assert at.session_state["pdf"][1][:5] == b"%PDF-"
-    at = _clicar(at, "Casos publicados")
-    assert not at.exception and len(at.session_state["solucoes"]) == 3
-    at = _clicar(at, "Conferir com a biblioteca da Fase 1")
-    assert not at.exception
+def test_memoria_detalha_o_mesmo_valor():
+    c = _analise()
+    d = c.res.estacas.loc[c.res.estacas.pf_lognormal.idxmax()]
+    f = next(x for x in c.furos if x.nome == d.furo)
+    topo = f.cota - 99
+    r = capacidade(f, c.res.opcoes.estaca, "Aoki-Velloso", topo, topo + 16)
+    assert sum(t["Rl"] for t in r.detalhe["trechos"]) == pytest.approx(r.lateral)
 
 
-def test_app_cravacao_e_comprimento_excessivo():
-    at = _abrir()
-    next(n for n in at.number_input if n.label == "Comprimento (m)").set_value(30.0).run()
-    assert not at.exception and "sondagem" in at.error[0].value.lower()
-    at.radio[1].set_value("Diário de cravação (obra executada)").run()
-    assert not at.exception and not at.error
-    at = _clicar(at, "Gerar relatório")
-    assert not at.exception and at.session_state["pdf"][1][:5] == b"%PDF-"
+def test_formulas_publicadas():
+    from apps.aoki_probabilistico import analise as A
+    r = A.formulas(A.PUBLICADOS)
+    assert [x["beta_normal"] for x in r] == ["4,21", "2,49", "3,23"]
+
+
+@pytest.fixture
+def servidor():
+    import threading
+    from apps.aoki_probabilistico.servidor import Servidor, Tratador
+    s = Servidor(("127.0.0.1", 0), Tratador)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{s.server_address[1]}"
+    s.shutdown()
+
+
+def _pedir(url, corpo=None, **cab):
+    import json
+    import urllib.error
+    import urllib.request
+    q = urllib.request.Request(url, None if corpo is None else json.dumps(corpo).encode(), cab)
+    try:
+        with urllib.request.urlopen(q) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+
+
+def test_servidor(servidor):
+    import json
+    assert _pedir(servidor + "/")[0] == 200
+    ex = json.loads(_pedir(servidor + "/api/exemplo")[1])
+    cod, r = _pedir(servidor + "/api/calcular", ex)
+    assert cod == 200 and json.loads(r)["resumo"][2][1] == "2,25"
+    cod, r = _pedir(servidor + "/api/calcular", {**ex, "comprimento": 30})
+    assert cod == 400 and "sondagem" in json.loads(r)["erro"].lower() or "furo" in json.loads(r)["erro"].lower()
+    assert _pedir(servidor + "/api/calcular", ex, Origin="http://site-estranho.com")[0] == 403
+    assert _pedir(servidor + "/static/../servidor.py")[0] == 404
+    assert _pedir(servidor + "/resultados/..%2f..%2fpyproject.toml")[0] == 404
+
+
+def test_avisa_quando_uma_curva_nao_representa_o_conjunto():
+    from apps.aoki_probabilistico import analise as A
+    e = A.exemplo()
+    assert not any("Monte Carlo" in a for a in A.analisar(e).avisos)
+    for linha in e["tabelas"]["sondagens"][1:]:
+        if linha[0] == "SP-04":  # um canto do terreno bem mais fraco
+            linha[5] = str(round(.45 * float(linha[5])))
+    assert any("Monte Carlo" in a for a in A.analisar({**e, "vies_auto": False, "vies_cv": .1}).avisos)

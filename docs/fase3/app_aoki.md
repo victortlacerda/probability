@@ -4,11 +4,15 @@ O app trata a resistência (R) e a solicitação (S) das estacas como duas popul
 
 ## Como abrir
 
-Dois cliques em `instalar.bat` (uma vez) e depois em `abrir_app_aoki.bat`. No terminal: `streamlit run apps/aoki_probabilistico/app.py`.
+Dois cliques em `instalar.bat` (uma vez) e depois em `PROGRAMA_AOKI.bat`. O programa abre uma página no navegador e calcula no próprio computador, sem internet. No terminal: `python programa_aoki.py`.
+
+## Memória de cálculo
+
+A aba "Memória de cálculo" gera PDF, Word e HTML na pasta `resultados`. A estaca mais crítica é calculada por extenso, com a equação, os valores substituídos e o resultado de cada passo. A formatação segue as normas de relatório técnico da ABNT (NBR 10719) e as de numeração, sumário, citações e referências. O gerador fica em `relatorio/` e serve às próximas fases.
 
 ## Arquivos de entrada
 
-CSV separado por ponto e vírgula, com vírgula ou ponto decimal. Há modelos em `dados/exemplo_aoki` (dados fictícios).
+Os dados podem ser digitados na tela, colados do Excel ou abertos em CSV separado por ponto e vírgula, com vírgula ou ponto decimal. Há modelos em `dados/exemplo_aoki` (dados fictícios).
 
 | Arquivo | Colunas |
 | --- | --- |

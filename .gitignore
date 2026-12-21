@@ -7,7 +7,6 @@ dist/
 venv/
 .pytest_cache/
 .ipynb_checkpoints/
-.streamlit/secrets.toml
 *.json.bak
 verificacao_referencia.json
 # material do curso (direitos da Universidade de Tongji): não versionar slides nem vídeos
@@ -16,4 +15,5 @@ curso/
 
 # saídas geradas
 exemplos/saida/
+resultados/
 .pytest_cache/

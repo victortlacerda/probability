@@ -162,6 +162,7 @@ class Resistencia:
     lateral: float
     ponta_calculada: float
     avisos: list = field(default_factory=list)
+    detalhe: dict = field(default_factory=dict)  # valores intermediários, para a memória de cálculo
 
     @property
     def total(self) -> float:
@@ -224,6 +225,8 @@ def capacidade(sond: Sondagem, estaca: Estaca, metodo: str, prof_topo: float, pr
         Rp = AV_SOLO[solo_p][0] * N[ip] / F1 * Ap
         rl = np.array([AV_SOLO[s][0] * AV_SOLO[s][1] for s in sond.solo]) * N / F2
         Rl = U * float(np.sum(rl * dz))
+        det = {"F1": F1, "F2": F2, "K": AV_SOLO[solo_p][0], "Np": float(N[ip])}
+        colunas = {"K": [AV_SOLO[s][0] for s in sond.solo], "alfa": [AV_SOLO[s][1] for s in sond.solo], "rl": rl}
     elif metodo == "Décourt-Quaresma":
         i0 = int(np.argmin(np.abs(z - prof_ponta)))  # o fuste não muda com o deslocamento
         Np = float(np.mean(np.minimum(sond.nspt[max(ip - 1, 0): ip + 2], 50)))
@@ -236,6 +239,9 @@ def capacidade(sond: Sondagem, estaca: Estaca, metodo: str, prof_topo: float, pr
         NL = float(np.average(N[fuste], weights=dz[fuste]))
         b = np.array([1.0 if tipo in CRAVADAS else _DQ_BETA[tipo][_classe(s)] for s in sond.solo])
         Rl = 10 * (NL / 3 + 1) * U * float(np.sum(b * dz))
+        det = {"C": _C(solo_p), "alfa": a, "Np": Np, "NL": NL,
+               "leituras_ponta": np.minimum(sond.nspt[max(ip - 1, 0): ip + 2], 50).tolist()}
+        colunas = {"beta": b, "na_media": fuste, "rl": b * 10 * (NL / 3 + 1)}
     else:
         col = _TX_COL[tipo]
         N = np.minimum(sond.nspt, 40)
@@ -245,6 +251,9 @@ def capacidade(sond: Sondagem, estaca: Estaca, metodo: str, prof_topo: float, pr
         Rp = _TX_ALFA[_solo_tx(solo_p)][col] * Np * Ap
         NL = float(np.average(N, weights=dz))
         Rl = _TX_BETA[col] * NL * U * float(dz.sum())
+        det = {"alfa": _TX_ALFA[_solo_tx(solo_p)][col], "beta": _TX_BETA[col], "Np": Np, "NL": NL,
+               "leituras_ponta": N[faixa].tolist() if faixa.any() else [float(N[ip])]}
+        colunas = {"rl": np.full(len(z), _TX_BETA[col] * NL)}
         if tipo in ("hélice contínua", "escavada com lama"):
             avisos.append(f"Teixeira (1996) não traz coeficientes para estaca {tipo}; "
                           "foram usados os de estaca escavada a céu aberto.")
@@ -252,4 +261,9 @@ def capacidade(sond: Sondagem, estaca: Estaca, metodo: str, prof_topo: float, pr
             avisos.append("Teixeira (1996) vale para N_SPT entre 4 e 40; a média na ponta ficou abaixo de 4.")
     if limitar_ponta is None:
         limitar_ponta = tipo not in CRAVADAS
-    return Resistencia(min(Rp, Rl) if limitar_ponta else Rp, Rl, Rp, avisos)
+    det.update(Ap=Ap, U=U, solo_ponta=solo_p, prof_ponta=prof_ponta, prof_topo=topo, L_solo=float(dz.sum()),
+               limitar_ponta=limitar_ponta, trechos=[
+                   {"prof": float(z[i]), "solo": sond.solo[i], "nspt": float(sond.nspt[i]), "N": float(N[i]),
+                    "dz": float(dz[i]), "Rl": float(U * colunas["rl"][i] * dz[i]),
+                    **{k: v[i] for k, v in colunas.items()}} for i in np.flatnonzero(dz > 0)])
+    return Resistencia(min(Rp, Rl) if limitar_ponta else Rp, Rl, Rp, avisos, det)

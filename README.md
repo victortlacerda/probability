@@ -1,6 +1,6 @@
 # Confiabilidade em geotecnia e fundações (geo-confiabilidade)
 
-Biblioteca em Python e apps em Streamlit para análise de confiabilidade em geotecnia e fundações: probabilidade de falha (pf), índice de confiabilidade (β) e fator de segurança (FS) tratados como variáveis aleatórias.
+Biblioteca em Python e apps em página HTML para análise de confiabilidade em geotecnia e fundações: probabilidade de falha (pf), índice de confiabilidade (β) e fator de segurança (FS) tratados como variáveis aleatórias.
 
 A teoria vem do curso *Probability Analysis in Civil Engineering* (Universidade de Tongji, icourse163) e da literatura brasileira sobre o fator de segurança probabilístico de Aoki.
 
@@ -23,7 +23,8 @@ nucleo/      distribuições, Monte Carlo, método de primeira ordem pela média
              estimativas pontuais (PEM), método avançado de primeira ordem (FORM),
              sistemas, atualização bayesiana, superfície de resposta (RSM)
 geotecnia/   capacidade de estacas, sapatas, recalque, muros, taludes
-apps/        apps em Streamlit (um por fase)
+apps/        apps em página HTML com servidor Python local (um por fase)
+relatorio/   gerador de memórias de cálculo no padrão da ABNT (PDF, Word e HTML)
 dados/       sondagens e banco de provas de carga
 testes/      casos de validação do curso e da literatura, com resultado esperado
 docs/fase0/  caderno de equações, mapa do curso, bibliografia e script de conferência
@@ -49,7 +50,7 @@ Guia completo em [docs/fase1/nucleo.md](docs/fase1/nucleo.md) e referência das 
 
 ## App do fator de segurança probabilístico de Aoki (Fase 3)
 
-Dois cliques em `abrir_app_aoki.bat`. Guia em [docs/fase3/app_aoki.md](docs/fase3/app_aoki.md). O exemplo em `dados/exemplo_aoki` é fictício.
+Dois cliques em `instalar.bat` (uma vez) e em `PROGRAMA_AOKI.bat`. Abre uma página HTML no navegador, como os apps de contenção, e gera a memória de cálculo passo a passo em PDF, Word e HTML, no padrão da ABNT. Guia em [docs/fase3/app_aoki.md](docs/fase3/app_aoki.md). O exemplo em `dados/exemplo_aoki` é fictício.
 
 ## Documentos da Fase 0
 

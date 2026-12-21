@@ -19,11 +19,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-apps = ["streamlit>=1.40", "reportlab>=4.0"]
+apps = ["reportlab>=4.0", "python-docx>=1.1", "Pillow>=10"]
 dev = ["pytest>=7.4"]
 
 [tool.setuptools.packages.find]
-include = ["nucleo*", "geotecnia*"]
+include = ["nucleo*", "geotecnia*", "relatorio*"]
 
 [tool.pytest.ini_options]
 testpaths = ["testes", "nucleo"]

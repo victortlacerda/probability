@@ -56,7 +56,7 @@ geo-confiabilidade/
 
 Entregável: caderno de equações, lista de exemplos de validação e repositório criado.
 
-Stack sugerida: Python, NumPy, SciPy, pandas e Matplotlib/Plotly no núcleo; Streamlit para as interfaces. Use a cor de destaque azul rgb(21, 102, 209) nos apps.
+Stack sugerida: Python, NumPy, SciPy, pandas e Matplotlib/Plotly no núcleo; página HTML com servidor Python local para as interfaces, no padrão dos apps de contenção. Use a cor de destaque azul rgb(21, 102, 209) nos apps.
 
 ## Fase 1 — Biblioteca central de confiabilidade
 
@@ -194,7 +194,7 @@ O app mostra essa decomposição e diz se a NBR 6122 é atendida com e sem prova
 
 **Limitações dos dois artigos que o app supera.** Os dois supõem resistência e solicitação normais, tratam as estacas de um mesmo bloco como independentes (ver Fase 7C) e tomam o resultado do método semiempírico como verdadeiro, sem o viés do método (passo 5 acima e Fase 8). No artigo de Rubatino et al., o Monte Carlo concorda com a fórmula fechada porque sorteia das mesmas normais, então não é uma verificação independente.
 
-Entregável: app em Streamlit e relatório em PDF.
+Entregável: app em página HTML e memória de cálculo passo a passo em PDF, Word e HTML, no padrão da ABNT.
 
 Validação: reproduzir os dois casos publicados, com distribuição normal. Barros et al. (2010): fator de segurança de 2,08 e índice de confiabilidade de 4,22 na solução 1; 2,00 e 2,48 na solução 2. Rubatino et al. (2020): índice de confiabilidade de 3,24 e probabilidade de ruína de 0,060% para 31 estacas. Reproduzir também os exemplos do capítulo 8 do curso (8.1 análise de incerteza do fator de segurança e 8.2 avaliação da confiabilidade do fator de segurança de projeto).
 
@@ -214,7 +214,7 @@ Objetivo: um motor genérico que roda milhares de combinações dos parâmetros 
 8. **Comparação de cenários.** Curvas acumuladas sobrepostas e tabela com FS médio, pf e índice de confiabilidade (β) de cada cenário.
 9. **Exportação.** Amostras em CSV, relatório em PDF e a configuração em JSON para repetir a análise.
 
-Entregável: app em Streamlit com o motor genérico e os modelos de sapata, estaca, tubulão, muro e talude infinito.
+Entregável: app em página HTML com o motor genérico e os modelos de sapata, estaca, tubulão, muro e talude infinito.
 
 Validação: com variáveis normais e fórmula linear, o resultado precisa bater com a solução analítica. Comparar também com os exemplos de estimativa de probabilidade de falha do capítulo 7.4.
 
