@@ -1,5 +1,7 @@
 @echo off
 cd /d "%~dp0"
+rem Remove a instalacao antiga da pasta "fase 1", que usa o mesmo nome de modulo (nucleo)
+python -m pip uninstall -y nucleo-confiabilidade >nul 2>nul
 echo Instalando o pacote nucleo (modo editavel) e dependencias de teste...
 python -m pip install -e ".[dev]"
 if errorlevel 1 (
