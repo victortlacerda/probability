@@ -20,6 +20,8 @@ from .amostragem import amostrar, normais_padrao, transformada_inversa
 from .analise import METODOS, Resultado, analisar
 from .distribuicoes import TIPOS, Variavel
 from .form import form
+from .fs_probabilistico import (Decomposicao, beta_fs, cv_carga_total, cv_produto, decompor_fs,
+                                fs_para_beta, pf_fs)
 from .importancia import amostragem_importancia
 from .momentos import fosm, pem
 from .monte_carlo import beta_de_pf, intervalo_clopper_pearson, monte_carlo, n_necessario
@@ -36,5 +38,6 @@ __all__ = [
     "amostrar", "normais_padrao", "transformada_inversa", "Nataf", "correlacao_nataf",
     "monte_carlo", "amostragem_importancia", "fosm", "pem", "form",
     "beta_de_pf", "intervalo_clopper_pearson", "n_necessario",
-    "serie", "paralelo", "phi2", "correlacao_modos", "g_serie", "g_paralelo",
+    "beta_fs", "pf_fs", "fs_para_beta", "cv_carga_total", "cv_produto", "decompor_fs",
+    "Decomposicao", "serie", "paralelo", "phi2", "correlacao_modos", "g_serie", "g_paralelo",
 ]

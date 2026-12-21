@@ -9,7 +9,8 @@ from pathlib import Path
 import nucleo
 
 MODULOS = ["distribuicoes", "ajuste", "transformacao", "amostragem", "problema",
-           "momentos", "form", "monte_carlo", "importancia", "sistemas", "analise", "graficos"]
+           "momentos", "form", "monte_carlo", "importancia", "sistemas", "fs_probabilistico",
+           "analise", "graficos"]
 
 
 def assinatura(obj):

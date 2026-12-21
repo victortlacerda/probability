@@ -6,14 +6,14 @@ A teoria vem do curso *Probability Analysis in Civil Engineering* (Universidade 
 
 ## Estado atual
 
-**Fases 0 e 1: concluídas.** As fases 2 a 10 estão descritas em `docs/roteiro.md`.
+**Fases 0, 1 e 3: concluídas.** A Fase 2 e as fases 4 a 10 estão descritas em `docs/roteiro.md`.
 
 | Fase | Entrega | Situação |
 | --- | --- | --- |
 | 0 | Caderno de equações, casos de validação e repositório | Concluída |
 | 1 | Biblioteca central de confiabilidade (`nucleo`) | Concluída |
 | 2 | Estatística geotécnica por camada (GeoPerfil) | Próxima |
-| 3 | App do fator de segurança probabilístico de Aoki | — |
+| 3 | App do fator de segurança probabilístico de Aoki | Concluída, com sondagens por CSV até a Fase 2 |
 | 4 a 10 | Monte Carlo de cenários, comparador, recalque e contenções, projeto inverso, calibração, atualização bayesiana, superfície de resposta | — |
 
 ## Estrutura
@@ -28,6 +28,7 @@ dados/       sondagens e banco de provas de carga
 testes/      casos de validação do curso e da literatura, com resultado esperado
 docs/fase0/  caderno de equações, mapa do curso, bibliografia e script de conferência
 docs/fase1/  guia da biblioteca nucleo (métodos, equações, limitações)
+docs/fase3/  guia do app de Aoki (entradas, decisões, validação, fontes)
 exemplos/    estaca e talude infinito, prontos para rodar
 backup/      cópias da fase 0 e da fase 1 como estavam antes da junção (não instalar)
 ```
@@ -45,6 +46,10 @@ print(res.tabela())
 ```
 
 Guia completo em [docs/fase1/nucleo.md](docs/fase1/nucleo.md) e referência das funções em [docs/API.md](docs/API.md).
+
+## App do fator de segurança probabilístico de Aoki (Fase 3)
+
+Dois cliques em `abrir_app_aoki.bat`. Guia em [docs/fase3/app_aoki.md](docs/fase3/app_aoki.md). O exemplo em `dados/exemplo_aoki` é fictício.
 
 ## Documentos da Fase 0
 

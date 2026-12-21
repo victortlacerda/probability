@@ -678,6 +678,77 @@ dict
     ``ditlevsen`` e ``primeira_ordem``.
 ```
 
+## `nucleo.fs_probabilistico`
+
+Fator de segurança probabilístico de Aoki: fórmulas fechadas (capítulo 8 e literatura brasileira).
+
+Resistência R e solicitação S independentes, com coeficientes de variação (CV)
+:math:`v_R` e :math:`v_S` e fator de segurança médio :math:`FS = \mu_R/\mu_S`:
+
+.. math::
+   \beta_{normal} = \frac{1 - 1/FS}{\sqrt{v_R^2 + (v_S/FS)^2}} \qquad
+   \beta_{lognormal} = \frac{\ln\left(FS\sqrt{\dfrac{1+v_S^2}{1+v_R^2}}\right)}
+   {\sqrt{\ln\left[(1+v_R^2)(1+v_S^2)\right]}}
+
+Referências: Barros et al. (2010); Batista, Rubatino e Duarte (2022); Ang e Tang (2007);
+curso, capítulos 8.1 e 8.2.
+
+### `Decomposicao(fs: 'float', gama_S: 'float', gama_R: 'float', gama_f_gama_m: 'float') -> None` (classe)
+
+```text
+Decomposição do fator de segurança (FS) em fatores parciais (Barros et al., 2010).
+```
+
+- **`Decomposicao.fs_caracteristico`** — Fator de segurança característico Rk/Sk, igual a γf·γm.
+
+### `beta_fs(fs, vR, vS, distribuicao: 'str' = 'lognormal')` (função)
+
+```text
+Índice de confiabilidade β a partir do fator de segurança (FS) médio. Aceita vetores.
+
+>>> round(float(beta_fs(2.08, 0.117, 0.081, 'normal')), 2)
+4.21
+```
+
+### `cv_carga_total(razao_ql_qd: 'float', cv_qd: 'float', cv_ql: 'float') -> 'float'` (função)
+
+```text
+CV da carga total Q = QD + QL, com QD e QL independentes (curso, 8.1).
+
+>>> round(cv_carga_total(0.2, 0.07, 0.29), 3)
+0.076
+```
+
+### `cv_produto(*cvs) -> 'float'` (função)
+
+```text
+CV exato do produto de variáveis independentes: :math:`\sqrt{\prod(1+v_i^2) - 1}`.
+```
+
+### `decompor_fs(fs: 'float', vR: 'float', vS: 'float') -> 'Decomposicao'` (função)
+
+```text
+Separa FS em :math:`(\gamma_S\gamma_R)(\gamma_f\gamma_m)` com quantis de 5% da normal.
+
+:math:`\gamma_S = 1 + 1{,}645 v_S` e :math:`\gamma_R = 1/(1 - 1{,}645 v_R)`. Com
+:math:`v_R \ge 0{,}608` a resistência característica normal não é positiva.
+```
+
+### `fs_para_beta(beta: 'float', vR: 'float', vS: 'float', distribuicao: 'str' = 'lognormal') -> 'float'` (função)
+
+```text
+Fator de segurança (FS) médio necessário para atingir β.
+
+Normal: :math:`FS = [1 + \beta\sqrt{v_S^2 + v_R^2 - \beta^2 v_S^2 v_R^2}]/(1 - \beta^2 v_R^2)`.
+Devolve infinito se :math:`\beta v_R \ge 1`: na normal nenhum FS atinge esse β.
+```
+
+### `pf_fs(fs, vR, vS, distribuicao: 'str' = 'lognormal')` (função)
+
+```text
+Probabilidade de falha :math:`p_f = \Phi(-\beta)`.
+```
+
 ## `nucleo.analise`
 
 Ponto de entrada único: :func:`analisar` roda vários métodos e compara.

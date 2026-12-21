@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-apps = ["streamlit>=1.30"]
+apps = ["streamlit>=1.40", "reportlab>=4.0"]
 dev = ["pytest>=7.4"]
 
 [tool.setuptools.packages.find]
