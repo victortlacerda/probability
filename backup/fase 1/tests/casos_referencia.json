@@ -1,0 +1,743 @@
+{
+  "_instrucoes": [
+    "Cada caso é rodado por tests/test_casos_referencia.py.",
+    "g é uma expressão em Python com os nomes das variáveis; pode usar np, sin, cos, tan, log, exp, sqrt, radians, pi e qu(c, phi, B, Df, gama), a capacidade de carga de sapata do curso (kPa, graus, m, kN/m3).",
+    "esperado: valor correto de cada método (beta, pf, media_g, desvio_g, x_estrela). slide: valor publicado no curso, quando está errado ou usa outra convenção; nota: explicação.",
+    "Métodos determinísticos: erro relativo até tolerancia_relativa (1 %). Simulações: até 3 desvios padrão, somando o erro da estimativa publicada quando cv_pf é informado.",
+    "Origem dos dados: slides do curso e fase 0/testes/casos_validacao.yaml."
+  ],
+  "casos": [
+    {
+      "id": "verificacao_formula_fechada",
+      "referencia": "Solução fechada de R - S com R e S normais (Ang e Tang, 2007)",
+      "preenchido": true,
+      "g": "R - S",
+      "limite": 0,
+      "variaveis": {
+        "R": {
+          "tipo": "normal",
+          "media": 1200,
+          "desvio": 360
+        },
+        "S": {
+          "tipo": "normal",
+          "media": 600,
+          "desvio": 60
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "fosm": {
+          "beta": 1.64399
+        },
+        "pem": {
+          "beta": 1.64399
+        },
+        "form": {
+          "beta": 1.64399
+        },
+        "monte_carlo": {
+          "pf": 0.0500891
+        }
+      },
+      "tolerancia_relativa": 0.01
+    },
+    {
+      "id": "cap4_1_pilar",
+      "referencia": "Curso Tongji, seção 4.1",
+      "preenchido": true,
+      "g": "R - D - L - W",
+      "limite": 0,
+      "variaveis": {
+        "R": {
+          "tipo": "normal",
+          "media": 21.15,
+          "desvio": 3.1725
+        },
+        "D": {
+          "tipo": "normal",
+          "media": 4.2,
+          "desvio": 0.3
+        },
+        "L": {
+          "tipo": "normal",
+          "media": 6.5,
+          "desvio": 0.8
+        },
+        "W": {
+          "tipo": "normal",
+          "media": 3.4,
+          "desvio": 0.7
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "fosm": {
+          "media_g": 7.05,
+          "desvio_g": 3.36,
+          "pf": 0.018
+        },
+        "form": {
+          "pf": 0.018
+        }
+      },
+      "tolerancia_relativa": 0.01
+    },
+    {
+      "id": "cap4_1_linear_correlacionado",
+      "referencia": "Curso Tongji, seção 4.1",
+      "preenchido": true,
+      "g": "x1 - 4*x2",
+      "limite": 0,
+      "variaveis": {
+        "x1": {
+          "tipo": "normal",
+          "media": 10,
+          "desvio": 2
+        },
+        "x2": {
+          "tipo": "normal",
+          "media": 2,
+          "desvio": 2
+        }
+      },
+      "correlacao": [
+        [
+          "x1",
+          "x2",
+          -0.5
+        ]
+      ],
+      "esperado": {
+        "fosm": {
+          "media_g": 2,
+          "desvio_g": 9.17,
+          "pf": 0.41
+        }
+      },
+      "tolerancia_relativa": 0.01
+    },
+    {
+      "id": "cap4_2_polinomio",
+      "referencia": "Curso Tongji, seção 4.2",
+      "preenchido": true,
+      "g": "x1*x2 + x1**2",
+      "limite": 0,
+      "variaveis": {
+        "x1": {
+          "tipo": "normal",
+          "media": 1,
+          "desvio": 1
+        },
+        "x2": {
+          "tipo": "normal",
+          "media": 2,
+          "desvio": 2
+        }
+      },
+      "correlacao": [
+        [
+          "x1",
+          "x2",
+          -0.5
+        ]
+      ],
+      "esperado": {
+        "fosm": {
+          "media_g": 3,
+          "desvio_g": 3.4641,
+          "beta": 0.866
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "slide": {
+        "desvio_g": 2.646,
+        "beta": 1.134
+      },
+      "nota": "O slide usa derivada 3 em x1; o correto na média é x2 + 2*x1 = 2 + 2 = 4. Além disso, o enunciado traz desvio de x1 = 2 e a conta usa 1."
+    },
+    {
+      "id": "cap4_2_sapata_fosm",
+      "referencia": "Curso Tongji, seção 4.2",
+      "preenchido": true,
+      "g": "qu(c, phi, 2.0, 0.5, 20.0)/500",
+      "limite": 1,
+      "variaveis": {
+        "c": {
+          "tipo": "normal",
+          "media": 8,
+          "desvio": 2
+        },
+        "phi": {
+          "tipo": "normal",
+          "media": 30,
+          "desvio": 3
+        }
+      },
+      "correlacao": [
+        [
+          "c",
+          "phi",
+          -0.4
+        ]
+      ],
+      "esperado": {
+        "fosm": {
+          "media_g": 1.574,
+          "desvio_g": 0.5511,
+          "beta": 1.041,
+          "pf": 0.149
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "slide": {
+        "desvio_g": 0.595,
+        "beta": 0.964,
+        "pf": 0.167
+      },
+      "nota": "O slide deriva por diferença progressiva com passo de 1 grau; o pacote usa diferença central com passo pequeno (derivada exata). Com o passo de 1 grau reproduz-se 0,964."
+    },
+    {
+      "id": "cap4_3_sapata_pem",
+      "referencia": "Curso Tongji, seção 4.3",
+      "preenchido": true,
+      "g": "qu(c, phi, 2.0, 0.5, 20.0)/500",
+      "limite": 1,
+      "variaveis": {
+        "c": {
+          "tipo": "normal",
+          "media": 8,
+          "desvio": 2
+        },
+        "phi": {
+          "tipo": "normal",
+          "media": 30,
+          "desvio": 3
+        }
+      },
+      "correlacao": [
+        [
+          "c",
+          "phi",
+          -0.4
+        ]
+      ],
+      "esperado": {
+        "pem": {
+          "media_g": 1.692,
+          "desvio_g": 0.5716,
+          "beta": 1.211
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "slide": {
+        "media_g": 1.697,
+        "desvio_g": 0.566,
+        "beta": 1.232
+      },
+      "nota": "O slide errou qu no ponto (c = 6 kPa; phi = 27 graus): 517,20 em vez de 499,41 kPa."
+    },
+    {
+      "id": "cap5_1_R_menos_S",
+      "referencia": "Curso Tongji, seção 5.1",
+      "preenchido": true,
+      "g": "R - S",
+      "limite": 0,
+      "variaveis": {
+        "R": {
+          "tipo": "lognormal",
+          "media": 500,
+          "desvio": 150
+        },
+        "S": {
+          "tipo": "lognormal",
+          "media": 350,
+          "desvio": 87.5
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "fosm": {
+          "beta": 0.8638
+        },
+        "form": {
+          "beta": 0.8977
+        }
+      },
+      "tolerancia_relativa": 0.01
+    },
+    {
+      "id": "cap5_1_R_sobre_S",
+      "referencia": "Curso Tongji, seção 5.1",
+      "preenchido": true,
+      "g": "R/S - 1",
+      "limite": 0,
+      "variaveis": {
+        "R": {
+          "tipo": "lognormal",
+          "media": 500,
+          "desvio": 150
+        },
+        "S": {
+          "tipo": "lognormal",
+          "media": 350,
+          "desvio": 87.5
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "fosm": {
+          "beta": 0.77
+        },
+        "form": {
+          "beta": 0.8977
+        }
+      },
+      "tolerancia_relativa": 0.01
+    },
+    {
+      "id": "cap5_1_lnR_menos_lnS",
+      "referencia": "Curso Tongji, seção 5.1",
+      "preenchido": true,
+      "g": "log(R) - log(S)",
+      "limite": 0,
+      "variaveis": {
+        "R": {
+          "tipo": "lognormal",
+          "media": 500,
+          "desvio": 150
+        },
+        "S": {
+          "tipo": "lognormal",
+          "media": 350,
+          "desvio": 87.5
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "fosm": {
+          "beta": 0.9134
+        },
+        "form": {
+          "beta": 0.8977
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "slide": {
+        "beta": 0.93
+      },
+      "nota": "O slide divide a média aproximada (0,357) pelo desvio exato de ln R - ln S (0,383); o método de primeira ordem pela média (FOSM) puro dá 0,9134."
+    },
+    {
+      "id": "cap5_3_exponencial",
+      "referencia": "Curso Tongji, seção 5.3",
+      "preenchido": true,
+      "g": "exp(x1 + 6) - x2",
+      "limite": 0,
+      "variaveis": {
+        "x1": {
+          "tipo": "normal",
+          "media": 1,
+          "desvio": 2
+        },
+        "x2": {
+          "tipo": "normal",
+          "media": 2,
+          "desvio": 2
+        }
+      },
+      "correlacao": [
+        [
+          "x1",
+          "x2",
+          -0.5
+        ]
+      ],
+      "esperado": {
+        "form": {
+          "beta": 2.690919,
+          "x_estrela": {
+            "x1": -4.32379,
+            "x2": 5.344585
+          }
+        }
+      },
+      "tolerancia_relativa": 0.01
+    },
+    {
+      "id": "cap5_4_sapata_lognormal",
+      "referencia": "Curso Tongji, seção 5.4",
+      "preenchido": true,
+      "g": "qu(c, phi, 1.5, 0.0, 17.0) - q",
+      "limite": 0,
+      "variaveis": {
+        "c": {
+          "tipo": "lognormal",
+          "media": 15,
+          "desvio": 3
+        },
+        "phi": {
+          "tipo": "lognormal",
+          "media": 20,
+          "desvio": 2
+        },
+        "q": {
+          "tipo": "lognormal",
+          "media": 120,
+          "desvio": 24
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "form": {
+          "beta": 2.6716
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "slide": {
+        "beta": 2.8287
+      },
+      "nota": "O Solver do slide parou em um ponto da superfície de falha que não é o mais próximo da origem. Dados da planilha do slide, que diferem do enunciado (c ~ LN(15; 5), q ~ LN(200; 30))."
+    },
+    {
+      "id": "cap5_4_estaca_lognormal",
+      "referencia": "Curso Tongji, seção 5.4",
+      "preenchido": true,
+      "g": "RS + RT - QL - QD",
+      "limite": 0,
+      "variaveis": {
+        "QL": {
+          "tipo": "lognormal",
+          "media": 100,
+          "desvio": 20
+        },
+        "QD": {
+          "tipo": "lognormal",
+          "media": 300,
+          "desvio": 30
+        },
+        "RS": {
+          "tipo": "lognormal",
+          "media": 600,
+          "desvio": 180
+        },
+        "RT": {
+          "tipo": "lognormal",
+          "media": 200,
+          "desvio": 60
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "form": {
+          "beta": 2.7138
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "slide": {
+        "beta": 2.85812
+      },
+      "nota": "A planilha do slide calcula lambda = ln(mu) - zeta**2/(2*mu), em vez de ln(mu) - zeta**2/2. Com esse erro reproduz-se 2,8581."
+    },
+    {
+      "id": "cap7_produto",
+      "referencia": "Curso Tongji, seção 6.2, 7.4 e 7.5",
+      "preenchido": true,
+      "g": "x1*x2 - x3",
+      "limite": 0,
+      "variaveis": {
+        "x1": {
+          "tipo": "normal",
+          "media": 10,
+          "desvio": 2
+        },
+        "x2": {
+          "tipo": "normal",
+          "media": 3,
+          "desvio": 2
+        },
+        "x3": {
+          "tipo": "normal",
+          "media": 25,
+          "desvio": 6
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "form": {
+          "x_estrela": {
+            "x1": 9.888,
+            "x2": 2.568,
+            "x3": 25.393
+          }
+        },
+        "monte_carlo": {
+          "pf": 0.438,
+          "cv_pf": 0.036
+        },
+        "importancia": {
+          "pf": 0.401,
+          "cv_pf": 0.229
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "nota": "cv_pf é o coeficiente de variação da estimativa do slide (N = 1000 no Monte Carlo e N = 10 na amostragem por importância)."
+    },
+    {
+      "id": "cap7_sapata",
+      "referencia": "Curso Tongji, seção 7.4 e 7.5",
+      "preenchido": true,
+      "g": "qu(c, phi, 2.0, 0.5, 20.0)/500",
+      "limite": 1,
+      "variaveis": {
+        "c": {
+          "tipo": "normal",
+          "media": 20,
+          "desvio": 5
+        },
+        "phi": {
+          "tipo": "normal",
+          "media": 30,
+          "desvio": 6
+        }
+      },
+      "correlacao": [
+        [
+          "c",
+          "phi",
+          -0.5
+        ]
+      ],
+      "esperado": {
+        "form": {
+          "beta": 1.5634,
+          "pf": 0.059,
+          "x_estrela": {
+            "c": 21.7383,
+            "phi": 21.037
+          }
+        },
+        "monte_carlo": {
+          "pf": 0.057,
+          "cv_pf": 0.1287
+        },
+        "importancia": {
+          "pf": 0.0594,
+          "cv_pf": 0.0435
+        }
+      },
+      "tolerancia_relativa": 0.01
+    },
+    {
+      "id": "prova_problema_1",
+      "referencia": "Prova do curso, problema 1 (resolução própria)",
+      "preenchido": true,
+      "g": "Y*Z - M",
+      "limite": 0,
+      "variaveis": {
+        "Y": {
+          "tipo": "normal",
+          "media": 40,
+          "desvio": 5
+        },
+        "Z": {
+          "tipo": "normal",
+          "media": 50,
+          "desvio": 2.5
+        },
+        "M": {
+          "tipo": "normal",
+          "media": 1600,
+          "desvio": 200
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "fosm": {
+          "media_g": 400,
+          "desvio_g": 335.4,
+          "beta": 1.193
+        },
+        "form": {
+          "beta": 1.204
+        },
+        "monte_carlo": {
+          "pf": 0.12,
+          "cv_pf": 0.191
+        }
+      },
+      "tolerancia_relativa": 0.01
+    },
+    {
+      "id": "barros_2010_solucao_1_normal",
+      "referencia": "Barros et al. (2010), XXXIV Jornadas Sul-Americanas de Engenharia Estrutural, solução 1",
+      "preenchido": true,
+      "g": "R - S",
+      "limite": 0,
+      "variaveis": {
+        "R": {
+          "tipo": "normal",
+          "media": 2.08,
+          "desvio": 0.24336
+        },
+        "S": {
+          "tipo": "normal",
+          "media": 1.0,
+          "desvio": 0.081
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "fosm": {
+          "beta": 4.22
+        },
+        "form": {
+          "beta": 4.22
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "nota": "R e S normalizados pela solicitação média: média de R = fator de segurança (FS). Beta publicado no artigo."
+    },
+    {
+      "id": "barros_2010_solucao_1_lognormal",
+      "referencia": "Barros et al. (2010), XXXIV Jornadas Sul-Americanas de Engenharia Estrutural, solução 1",
+      "preenchido": true,
+      "g": "R - S",
+      "limite": 0,
+      "variaveis": {
+        "R": {
+          "tipo": "lognormal",
+          "media": 2.08,
+          "desvio": 0.24336
+        },
+        "S": {
+          "tipo": "lognormal",
+          "media": 1.0,
+          "desvio": 0.081
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "form": {
+          "beta": 5.14
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "nota": "R e S normalizados pela solicitação média: média de R = fator de segurança (FS). Beta lognormal recalculado na fase 0, não publicado no artigo."
+    },
+    {
+      "id": "barros_2010_solucao_2_normal",
+      "referencia": "Barros et al. (2010), XXXIV Jornadas Sul-Americanas de Engenharia Estrutural, solução 2",
+      "preenchido": true,
+      "g": "R - S",
+      "limite": 0,
+      "variaveis": {
+        "R": {
+          "tipo": "normal",
+          "media": 2.0,
+          "desvio": 0.394
+        },
+        "S": {
+          "tipo": "normal",
+          "media": 1.0,
+          "desvio": 0.081
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "fosm": {
+          "beta": 2.48
+        },
+        "form": {
+          "beta": 2.48
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "nota": "R e S normalizados pela solicitação média: média de R = fator de segurança (FS). Beta publicado no artigo."
+    },
+    {
+      "id": "barros_2010_solucao_2_lognormal",
+      "referencia": "Barros et al. (2010), XXXIV Jornadas Sul-Americanas de Engenharia Estrutural, solução 2",
+      "preenchido": true,
+      "g": "R - S",
+      "limite": 0,
+      "variaveis": {
+        "R": {
+          "tipo": "lognormal",
+          "media": 2.0,
+          "desvio": 0.394
+        },
+        "S": {
+          "tipo": "lognormal",
+          "media": 1.0,
+          "desvio": 0.081
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "form": {
+          "beta": 3.21
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "nota": "R e S normalizados pela solicitação média: média de R = fator de segurança (FS). Beta lognormal recalculado na fase 0, não publicado no artigo."
+    },
+    {
+      "id": "batista_rubatino_2022_normal",
+      "referencia": "Batista, Rubatino e Duarte (2022), XX COBRAMSEG, doi.org/10.4322/cobramseg.2022.0328 (no roteiro: Rubatino et al., 2020)",
+      "preenchido": true,
+      "g": "R - S",
+      "limite": 0,
+      "variaveis": {
+        "R": {
+          "tipo": "normal",
+          "media": 3.37,
+          "desvio": 0.72455
+        },
+        "S": {
+          "tipo": "normal",
+          "media": 1.0,
+          "desvio": 0.117
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "fosm": {
+          "beta": 3.24
+        },
+        "form": {
+          "beta": 3.24
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "nota": "R e S normalizados pela solicitação média: média de R = fator de segurança (FS). Beta publicado no artigo."
+    },
+    {
+      "id": "batista_rubatino_2022_lognormal",
+      "referencia": "Batista, Rubatino e Duarte (2022), XX COBRAMSEG, doi.org/10.4322/cobramseg.2022.0328 (no roteiro: Rubatino et al., 2020)",
+      "preenchido": true,
+      "g": "R - S",
+      "limite": 0,
+      "variaveis": {
+        "R": {
+          "tipo": "lognormal",
+          "media": 3.37,
+          "desvio": 0.72455
+        },
+        "S": {
+          "tipo": "lognormal",
+          "media": 1.0,
+          "desvio": 0.117
+        }
+      },
+      "correlacao": [],
+      "esperado": {
+        "form": {
+          "beta": 4.95
+        }
+      },
+      "tolerancia_relativa": 0.01,
+      "nota": "R e S normalizados pela solicitação média: média de R = fator de segurança (FS). Beta lognormal recalculado na fase 0, não publicado no artigo."
+    }
+  ]
+}

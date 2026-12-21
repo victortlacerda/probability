@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nucleo-confiabilidade"
+version = "0.1.0"
+description = "Biblioteca central de confiabilidade em geotecnia e fundações: FOSM, PEM, FORM, Monte Carlo, amostragem por importância e sistemas"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Victor T. Lacerda" }]
+dependencies = ["numpy>=1.22", "scipy>=1.8"]
+
+[project.optional-dependencies]
+graficos = ["matplotlib>=3.5"]
+dev = ["pytest>=7", "matplotlib>=3.5", "pandas>=1.4"]
+
+[tool.setuptools]
+packages = ["nucleo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "nucleo"]
+addopts = "--doctest-modules -q"

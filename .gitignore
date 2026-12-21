@@ -13,3 +13,7 @@ verificacao_referencia.json
 # material do curso (direitos da Universidade de Tongji): não versionar slides nem vídeos
 curso/
 *.mp4
+
+# saídas geradas
+exemplos/saida/
+.pytest_cache/

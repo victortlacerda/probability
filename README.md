@@ -6,13 +6,13 @@ A teoria vem do curso *Probability Analysis in Civil Engineering* (Universidade 
 
 ## Estado atual
 
-**Fase 0 — preparação: concluída.** As fases 1 a 10 estão descritas em `docs/roteiro.md`.
+**Fases 0 e 1: concluídas.** As fases 2 a 10 estão descritas em `docs/roteiro.md`.
 
 | Fase | Entrega | Situação |
 | --- | --- | --- |
 | 0 | Caderno de equações, casos de validação e repositório | Concluída |
-| 1 | Biblioteca central de confiabilidade (`nucleo`) | Próxima |
-| 2 | Estatística geotécnica por camada (GeoPerfil) | — |
+| 1 | Biblioteca central de confiabilidade (`nucleo`) | Concluída |
+| 2 | Estatística geotécnica por camada (GeoPerfil) | Próxima |
 | 3 | App do fator de segurança probabilístico de Aoki | — |
 | 4 a 10 | Monte Carlo de cenários, comparador, recalque e contenções, projeto inverso, calibração, atualização bayesiana, superfície de resposta | — |
 
@@ -27,7 +27,24 @@ apps/        apps em Streamlit (um por fase)
 dados/       sondagens e banco de provas de carga
 testes/      casos de validação do curso e da literatura, com resultado esperado
 docs/fase0/  caderno de equações, mapa do curso, bibliografia e script de conferência
+docs/fase1/  guia da biblioteca nucleo (métodos, equações, limitações)
+exemplos/    estaca e talude infinito, prontos para rodar
+backup/      cópias da fase 0 e da fase 1 como estavam antes da junção (não instalar)
 ```
+
+## Uso da biblioteca
+
+```python
+from nucleo import Variavel, analisar
+
+R = Variavel('lognormal', media=1200, cv=0.30)   # resistência da estaca, kN
+S = Variavel('normal', media=600, cv=0.10)       # carga no topo, kN
+res = analisar(lambda R, S: R - S, {'R': R, 'S': S},
+               metodos=['fosm', 'pem', 'form', 'monte_carlo'])
+print(res.tabela())
+```
+
+Guia completo em [docs/fase1/nucleo.md](docs/fase1/nucleo.md) e referência das funções em [docs/API.md](docs/API.md).
 
 ## Documentos da Fase 0
 
@@ -45,6 +62,8 @@ docs/fase0/  caderno de equações, mapa do curso, bibliografia e script de conf
 - Cor de destaque dos apps: azul rgb(21, 102, 209).
 
 ## Instalação para desenvolvimento
+
+No Windows, dois cliques em `instalar.bat` e depois em `rodar_testes.bat`. Ou, no terminal:
 
 ```bash
 pip install -e ".[dev]"

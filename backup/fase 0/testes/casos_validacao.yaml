@@ -1,0 +1,358 @@
+# Casos de validação da Fase 0.
+# Cada caso vira um teste automático na Fase 1 (e seguintes).
+# esperado: valor correto (conferido em docs/fase0/verificacao_referencia.py).
+# slide: valor publicado no curso, quando diferente do esperado.
+# tolerancia: erro absoluto aceito. Para Monte Carlo, usar o intervalo de confiança.
+# fase: primeira fase em que o caso precisa passar.
+# Unidades: kPa, kN, graus, m, kN/m3.
+
+modelos:
+  sapata_hansen: >
+    qu = 0,5·γ·B·Nγ + c·Nc + γ·Df·Nq; Nq = tan²(45° + φ/2)·exp(π·tanφ);
+    Nc = (Nq − 1)·cotφ; Nγ = 1,8·(Nq − 1)·tanφ
+
+casos:
+
+  # ---------- capítulo 4: funções lineares, FOSM e PEM ----------
+  - id: cap4_1_pilar
+    fonte: curso 4.1
+    metodo: linear
+    g: "R - (D + L + W)"
+    variaveis:
+      D: {dist: normal, media: 4.2, desvio: 0.3}
+      L: {dist: normal, media: 6.5, desvio: 0.8}
+      W: {dist: normal, media: 3.4, desvio: 0.7}
+      R: {dist: normal, media: 21.15, desvio: 3.1725}
+    esperado: {pf: 0.0179}
+    tolerancia: {pf: 0.0005}
+    fase: 1
+    status: reproduzido
+
+  - id: cap4_1_linear_correlacionado
+    fonte: curso 4.1
+    metodo: linear
+    g: "x1 - 4*x2"
+    variaveis:
+      x1: {dist: normal, media: 10, desvio: 2}
+      x2: {dist: normal, media: 2, desvio: 2}
+    correlacao: {x1-x2: -0.5}
+    esperado: {sigma_g: 9.165, pf: 0.414}
+    tolerancia: {sigma_g: 0.01, pf: 0.005}
+    fase: 1
+    status: reproduzido
+
+  - id: cap4_2_polinomio
+    fonte: curso 4.2
+    metodo: fosm
+    g: "x1*x2 + x1**2"
+    variaveis:
+      x1: {dist: normal, media: 1, desvio: 1}
+      x2: {dist: normal, media: 2, desvio: 2}
+    correlacao: {x1-x2: -0.5}
+    esperado: {media_g: 3.0, sigma_g: 3.464, beta: 0.866}
+    slide: {sigma_g: 2.646, beta: 1.134}
+    tolerancia: {beta: 0.005}
+    fase: 1
+    status: corrigido
+    nota: "Slide calcula a derivada em x1 como 3; o correto é μ2 + 2μ1 = 4."
+
+  - id: cap4_2_sapata_fosm
+    fonte: curso 4.2
+    metodo: fosm
+    modelo: sapata_hansen
+    constantes: {B: 2.0, Df: 0.5, gama: 20, q: 500}
+    g: "qu(c, phi)/q - 1"
+    variaveis:
+      c: {dist: normal, media: 8, desvio: 2}
+      phi: {dist: normal, media: 30, desvio: 3}
+    correlacao: {c-phi: -0.4}
+    esperado: {media_fs: 1.574, sigma_fs: 0.551, beta: 1.041, pf: 0.149}
+    esperado_passo_1_progressivo: {media_fs: 1.573, sigma_fs: 0.595, beta: 0.964, pf: 0.167}
+    tolerancia: {beta: 0.005}
+    fase: 1
+    status: aproximado
+    nota: "O slide usa diferença progressiva com passo 1. Testar as duas variantes."
+
+  - id: cap4_3_sapata_pem
+    fonte: curso 4.3
+    metodo: pem
+    modelo: sapata_hansen
+    constantes: {B: 2.0, Df: 0.5, gama: 20, q: 500}
+    g: "qu(c, phi)/q - 1"
+    variaveis:
+      c: {dist: normal, media: 8, desvio: 2}
+      phi: {dist: normal, media: 30, desvio: 3}
+    correlacao: {c-phi: -0.4}
+    esperado: {media_fs: 1.692, sigma_fs: 0.572, beta: 1.211, pf: 0.113}
+    slide: {media_fs: 1.697, sigma_fs: 0.566, beta: 1.232}
+    tolerancia: {beta: 0.005}
+    fase: 1
+    status: corrigido
+    nota: "O slide errou qu em (c = 6; φ = 27°): 517,20 em vez de 499,41."
+
+  # ---------- capítulo 5: limitações do FOSM e FORM ----------
+  - id: cap5_1_invariancia
+    fonte: curso 5.1
+    metodo: [fosm, form]
+    variaveis:
+      R: {dist: lognormal, media: 500, desvio: 150}
+      S: {dist: lognormal, media: 350, desvio: 87.5}
+    esperado:
+      fosm_R_menos_S: 0.864
+      fosm_lnR_menos_lnS: 0.913
+      fosm_R_sobre_S_menos_1: 0.768
+      form_qualquer_forma: 0.898
+    tolerancia: {beta: 0.005}
+    fase: 5
+    status: aproximado
+    nota: "Slide arredonda lnR − lnS para 0,93. FORM deve dar 0,898 nas três formas."
+
+  - id: cap5_3_exponencial
+    fonte: curso 5.3
+    metodo: form
+    g: "exp(x1 + 6) - x2"
+    variaveis:
+      x1: {dist: normal, media: 1, desvio: 2}
+      x2: {dist: normal, media: 2, desvio: 2}
+    correlacao: {x1-x2: -0.5}
+    esperado: {beta: 2.691, ponto_projeto: {x1: -4.324, x2: 5.345}}
+    tolerancia: {beta: 0.005}
+    fase: 1
+    status: reproduzido
+    nota: "Enunciado diz ρ = 0,5, mas a matriz usada é −0,5. Com +0,5, β = 3,641."
+
+  - id: cap5_4_sapata_lognormal
+    fonte: curso 5.4
+    metodo: form
+    modelo: sapata_hansen
+    constantes: {B: 1.5, Df: 0.0, gama: 17}
+    g: "qu(c, phi) - q"
+    variaveis:
+      c: {dist: lognormal, media: 15, desvio: 3}
+      phi: {dist: lognormal, media: 20, desvio: 2}
+      q: {dist: lognormal, media: 120, desvio: 24}
+    esperado: {beta: 2.672}
+    slide: {beta: 2.8287, pf: 0.0023}
+    tolerancia: {beta: 0.01}
+    fase: 1
+    status: corrigido
+    nota: "Solver do slide parou antes do mínimo; λ da planilha também não é ln μ − ζ²/2."
+
+  - id: cap5_4_estaca_lognormal
+    fonte: curso 5.4
+    metodo: form
+    g: "RS + RT - QL - QD"
+    variaveis:
+      QL: {dist: lognormal, media: 100, desvio: 20}
+      QD: {dist: lognormal, media: 300, desvio: 30}
+      RS: {dist: lognormal, media: 600, desvio: 180}
+      RT: {dist: lognormal, media: 200, desvio: 60}
+    esperado: {beta: 2.714}
+    slide: {beta: 2.858, pf: 0.0021}
+    tolerancia: {beta: 0.005}
+    fase: 1
+    status: corrigido
+    nota: "A planilha usa λ = ln μ (esquece −ζ²/2). Com esse erro reproduz-se 2,858 exatamente."
+
+  # ---------- capítulo 6: superfície de resposta ----------
+  - id: cap6_2_produto
+    fonte: curso 6.2
+    metodo: [form, rsm, monte_carlo]
+    g: "x1*x2 - x3"
+    variaveis:
+      x1: {dist: normal, media: 10, desvio: 2}
+      x2: {dist: normal, media: 3, desvio: 2}
+      x3: {dist: normal, media: 25, desvio: 6}
+    esperado:
+      beta_form: 0.2325
+      ponto_projeto: {x1: 9.888, x2: 2.568, x3: 25.393}
+      beta_rsm_m1: 0.2301
+      pf_monte_carlo: 0.425
+    tolerancia: {beta: 0.002, pf_monte_carlo: 0.005}
+    fase: 1
+    status: reproduzido
+
+  - id: cap6_3_sapata_rsm_iterativa
+    fonte: curso 6.3
+    metodo: [rsm_iterativa, form]
+    modelo: sapata_hansen
+    constantes: {B: 1.5, Df: 0.0, gama: 17, q: 120}
+    g: "qu(c, phi) - q"
+    variaveis:
+      c: {dist: normal, media: 8, desvio: 2}
+      phi: {dist: normal, media: 30, desvio: 3}
+    esperado: {beta: 3.53}
+    slide: {beta: 4.4031}
+    tolerancia: {beta: 0.01}
+    fase: 10
+    status: corrigido
+    nota: "Enunciado diz B = 2, Df = 0,5, γ = 20; os qu da planilha só batem com B = 1,5, Df = 0, γ = 17. Resultados do slide inconsistentes."
+
+  # ---------- capítulo 7: Monte Carlo ----------
+  - id: cap7_sapata_mc_is
+    fonte: curso 7.4 e 7.5
+    metodo: [monte_carlo, amostragem_importancia, form]
+    modelo: sapata_hansen
+    constantes: {B: 2.0, Df: 0.5, gama: 20, q: 500}
+    g: "qu(c, phi)/q - 1"
+    variaveis:
+      c: {dist: normal, media: 20, desvio: 5}
+      phi: {dist: normal, media: 30, desvio: 6}
+    correlacao: {c-phi: -0.5}
+    esperado: {pf: 0.0594, beta_form: 1.5634, ponto_projeto: {c: 21.74, phi: 21.04}}
+    slide: {pf_mc_n1000: 0.0570, pf_is_n1000: 0.0594}
+    tolerancia: {beta_form: 0.002, pf: "intervalo de 95% do estimador"}
+    fase: 1
+    status: reproduzido
+
+  - id: prova_p1
+    fonte: prova, problema 1
+    metodo: [fosm, form, monte_carlo]
+    g: "Y*Z - M"
+    variaveis:
+      Y: {dist: normal, media: 40, desvio: 5}
+      Z: {dist: normal, media: 50, desvio: 2.5}
+      M: {dist: normal, media: 1600, desvio: 200}
+    esperado: {fosm_media: 400, fosm_sigma: 335.4, fosm_beta: 1.193, form_beta: 1.204, pf_mc: 0.116, n_para_cov_5pct_com_pf_0_12: 2933}
+    tolerancia: {beta: 0.005, pf_mc: "intervalo de 95%"}
+    fase: 1
+    status: reproduzido
+
+  # ---------- capítulos 8 e 9: fator de segurança e LRFD ----------
+  - id: cap8_fs_lognormal
+    fonte: curso 8.1 a 8.3
+    metodo: fechada_lognormal
+    entradas: {rho_cargas: 0.2, cov_QD: 0.07, cov_QL: 0.29, cov_R: 0.2, lambda: 1.0, gama_cargas: 1.0}
+    esperado: {cov_Q: 0.0758, cov_FS: 0.2139, beta_muFS_2_5: 4.227, phi_R_beta_3: 0.519}
+    tolerancia: {relativa: 0.005}
+    fase: 1
+    status: reproduzido
+
+  - id: prova_p2
+    fonte: prova, problema 2
+    metodo: fechada_lognormal
+    entradas: {lambda_R: 1.3, cov_R: 0.30, lambda_Q: 1.1, cov_Q: 0.15, gama_Q: 1.2}
+    esperado: {beta_muFS_2: 1.96, phi_R_beta_3: 0.505}
+    tolerancia: {relativa: 0.005}
+    fase: 1
+    status: reproduzido
+
+  - id: cap8_4_xangai
+    fonte: curso 8.4
+    metodo: form
+    nota: >
+      γR = 1,6 é o fator do código antigo de Xangai, não o calibrado.
+      Convenção Rn/γR. β alvo 3,7. QD, QL e R lognormais separados.
+    entradas: {rho_cargas: 0.2, cov_QD: 0.07, cov_QL: 0.29, lambda_QD: 1.0, lambda_QL: 1.0, beta_alvo: 3.7}
+    estacas:
+      cravada_prova:    {lambda_R: 1.000, cov_R: 0.087, gama_R_g11: 1.53, gama_R_g12_14: 1.24}
+      cravada_tabela:   {lambda_R: 1.025, cov_R: 0.168, gama_R_g11: 1.93, gama_R_g12_14: 1.61}
+      cravada_cpt:      {lambda_R: 1.006, cov_R: 0.127, gama_R_g11: 1.72, gama_R_g12_14: 1.40}
+      escavada_prova:   {lambda_R: 1.000, cov_R: 0.093, gama_R_g11: 1.56, gama_R_g12_14: 1.26}
+      escavada_tabela:  {lambda_R: 0.952, cov_R: 0.196, gama_R_g11: 2.29, gama_R_g12_14: 1.77}
+    esperado: {gama_R: "coluna gama_R_g11 (γQD = γQL = 1,0) e gama_R_g12_14 de cada estaca", beta_com_gama_R_do_slide: 3.7}
+    tolerancia: {gama_R: 0.02, beta_com_gama_R_do_slide: 0.03}
+    nao_reproduzido: "β do código antigo e do γR sugerido (diferença de 0,1 a 0,3)"
+    fase: 8
+    status: aproximado
+
+  - id: cap9_fatores_parciais
+    fonte: curso 9
+    metodo: form_ponto_projeto
+    g: "RS + RT - QL - QD"
+    variaveis:
+      QL: {dist: lognormal, media: 75.96, desvio: 22.028, nominal: 66.052}
+      QD: {dist: lognormal, media: 379.8, desvio: 26.586, nominal: 351.67}
+      RS: {dist: lognormal, media: 600, desvio: 120, nominal: 600}
+      RT: {dist: lognormal, media: 200, desvio: 60, nominal: 200}
+    esperado: {beta: 3.0, gama: {QL: 1.417, QD: 1.150, RS: 0.610, RT: 0.659}}
+    tolerancia: {beta: 0.005, gama: 0.005}
+    fase: 5
+    status: reproduzido
+
+  # ---------- capítulos 10 a 12: bayes ----------
+  - id: cap11_1_coesao_conjugada
+    fonte: curso 11.1 e 12.1
+    metodo: [conjugada_normal, mpd]
+    entradas: {sigma: 4, priori_media: 20, priori_desvio: 3, dados: [15, 18, 21]}
+    esperado: {media_pos: 18.74, desvio_pos: 1.83, desvio_preditivo: 4.40}
+    tolerancia: {absoluta: 0.01}
+    fase: 9
+    status: reproduzido
+
+  - id: cap11_1_fogo
+    fonte: curso 11.1
+    metodo: conjugada_normal
+    entradas: {sigma: 0.5, priori_media: 3.0, priori_desvio: 0.6, dados: [2, 3]}
+    esperado: {media_pos: 2.63, desvio_pos: 0.30, P_T_menor_1h: 0.0027}
+    tolerancia: {absoluta: 0.005}
+    fase: 9
+    status: reproduzido
+
+  - id: cap11_2_bivariada
+    fonte: curso 11.2 e 12.1
+    metodo: [conjugada_multivariada, mpd]
+    entradas:
+      C: [[16, 0], [0, 9]]
+      priori_media: [12, 28]
+      priori_C: [[9, 0], [0, 8]]
+      dados: [[10.3, 34.2], [12.2, 31.1], [8.5, 35.7], [14.2, 30.8]]
+    esperado: {media_pos: [11.515, 31.863], C_pos_diag: [2.769, 1.756]}
+    tolerancia: {absoluta: 0.005}
+    fase: 9
+    status: reproduzido
+
+  - id: cap11_3_estaca_provas_de_carga
+    fonte: curso 11.3
+    metodo: conjugada_normal + fechada_lognormal
+    entradas: {sigma_y: 0.2, priori_media: 0.0, priori_desvio: 0.15, vieses_medidos: [1.1, 0.9, 1.05],
+               rho_cargas: 0.2, cov_QD: 0.07, cov_QL: 0.29, beta_alvo: 3.0}
+    esperado:
+      priori: {media_x: 1.032, cov_x: 0.254, phi_R: 0.456}
+      posteriori: {media_mu: 0.008, desvio_mu: 0.091, media_x: 1.033, cov_x: 0.223, phi_R: 0.501}
+    slide: {posteriori: {media_mu: 0.019, phi_R: 0.507}}
+    tolerancia: {absoluta: 0.003}
+    fase: 9
+    status: corrigido
+    nota: "Slide errou a média de ln(1,1), ln(0,9), ln(1,05): 0,031 em vez de 0,0129."
+
+  - id: cap12_3_viga
+    fonte: curso 12.3
+    metodo: identificacao_sistemas
+    entradas: {b: 0.05, h: 0.1, L: 4, F: 1000, E_media_GPa: 100, E_desvio_GPa: 20, delta_medido_m: 0.025, erro_m: 0.001}
+    esperado: {E_pos_GPa: 192.1, desvio_pos_GPa: 6.8}
+    tolerancia: {absoluta: 0.5}
+    fase: 9
+    status: aproximado
+    nota: "Slide só mostra o gráfico (pico entre 175 e 200 GPa). Conferir no vídeo 12.3."
+
+  # ---------- artigos brasileiros ----------
+  - id: barros2010_sol1
+    fonte: Barros et al. (2010)
+    metodo: fechada
+    entradas: {FS: 2.08, vR: 0.117, vS: 0.081}
+    esperado: {beta_normal: 4.21, beta_lognormal: 5.14}
+    publicado: {beta_normal: 4.22}
+    tolerancia: {beta: 0.02}
+    fase: 3
+    status: aproximado
+
+  - id: barros2010_sol2
+    fonte: Barros et al. (2010)
+    metodo: fechada
+    entradas: {FS: 2.00, vR: 0.197, vS: 0.081}
+    esperado: {beta_normal: 2.49, beta_lognormal: 3.21}
+    publicado: {beta_normal: 2.48}
+    tolerancia: {beta: 0.02}
+    fase: 3
+    status: aproximado
+
+  - id: batista_rubatino_2022
+    fonte: Batista, Rubatino e Duarte (2022)
+    metodo: fechada
+    entradas: {FS: 3.37, vR: 0.215, vS: 0.117, n_estacas: 31}
+    esperado: {beta_normal: 3.23, beta_lognormal: 4.95}
+    publicado: {beta_normal: 3.24, pf_normal: 0.00060}
+    tolerancia: {beta: 0.02}
+    fase: 3
+    status: aproximado

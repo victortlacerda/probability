@@ -1,0 +1,40 @@
+"""nucleo — biblioteca central de confiabilidade em geotecnia e fundações.
+
+Recebe uma função de desempenho :math:`g(\\mathbf{X})` e variáveis aleatórias e
+devolve a probabilidade de falha (pf) e o índice de confiabilidade (β) pelos
+métodos FOSM, PEM (Rosenblueth), FORM (HL-RF), Monte Carlo e amostragem por
+importância, além de ajuste de distribuições, amostragem correlacionada
+(Cholesky + Nataf) e confiabilidade de sistemas.
+
+Uso básico::
+
+    from nucleo import Variavel, analisar
+    R = Variavel('lognormal', media=1200, cv=0.30)
+    S = Variavel('normal', media=600, cv=0.10)
+    res = analisar(lambda R, S: R - S, {'R': R, 'S': S},
+                   metodos=['fosm', 'pem', 'form', 'monte_carlo'])
+    print(res.tabela())
+"""
+from .ajuste import ResultadoAjuste, ajustar, estatistica_ad, tabela_ajuste
+from .amostragem import amostrar, normais_padrao, transformada_inversa
+from .analise import METODOS, Resultado, analisar
+from .distribuicoes import TIPOS, Variavel
+from .form import form
+from .importancia import amostragem_importancia
+from .momentos import fosm, pem
+from .monte_carlo import beta_de_pf, intervalo_clopper_pearson, monte_carlo, n_necessario
+from .problema import FuncaoDesempenho, Problema, ResultadoMetodo, matriz_correlacao
+from .sistemas import correlacao_modos, g_paralelo, g_serie, paralelo, phi2, serie
+from .transformacao import Nataf, correlacao_nataf
+
+__version__ = "0.1.0"
+
+__all__ = [
+    "Variavel", "TIPOS", "analisar", "Resultado", "METODOS", "Problema",
+    "FuncaoDesempenho", "ResultadoMetodo", "matriz_correlacao",
+    "ajustar", "ResultadoAjuste", "estatistica_ad", "tabela_ajuste",
+    "amostrar", "normais_padrao", "transformada_inversa", "Nataf", "correlacao_nataf",
+    "monte_carlo", "amostragem_importancia", "fosm", "pem", "form",
+    "beta_de_pf", "intervalo_clopper_pearson", "n_necessario",
+    "serie", "paralelo", "phi2", "correlacao_modos", "g_serie", "g_paralelo",
+]

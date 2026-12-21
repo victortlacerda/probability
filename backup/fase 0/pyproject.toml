@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geo-confiabilidade"
+version = "0.0.1"
+description = "Confiabilidade em geotecnia e fundações: probabilidade de falha, índice de confiabilidade e fator de segurança probabilístico"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Victor Lacerda" }]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "pandas>=2.0",
+  "matplotlib>=3.7",
+  "plotly>=5.15",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+apps = ["streamlit>=1.30"]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools.packages.find]
+include = ["nucleo*", "geotecnia*"]
+
+[tool.pytest.ini_options]
+testpaths = ["testes"]
