@@ -79,5 +79,8 @@ figure { margin: 0 0 18px; } figure svg { width: 100%; height: auto; } figcaptio
 .links a { display: inline-block; padding: 8px 14px; border: 1px solid var(--azul); border-radius: 6px; text-decoration: none; }
 .fixo { position: sticky; bottom: 0; background: #f5f7fa; padding: 10px 0; display: flex; gap: 10px; align-items: center; }
 :focus-visible { outline: 2px solid #9ec3f5; outline-offset: 1px; }
+#formulario .campo.largo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+#formulario .campo.largo .un { display: none; }
+#formulario .campo.largo select, #formulario .campo.largo input { width: 100%; min-width: 0; }
 @media (max-width: 700px) { header { position: static; flex-direction: column; } main, .cartao.largo { padding: 12px; margin: 0; } main { grid-template-columns: minmax(0, 1fr); }
   .campo, .campo.largo { grid-template-columns: 1fr 120px 60px; } }
