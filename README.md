@@ -32,6 +32,7 @@ docs/fase0/  caderno de equações, mapa do curso, bibliografia e script de conf
 docs/fase1/  guia da biblioteca nucleo (métodos, equações, limitações)
 docs/fase3/  guia do app de Aoki (entradas, decisões, validação, fontes)
 docs/fase4/  guia do app de Monte Carlo de cenários
+docs/pendencias.md  dúvidas em aberto, a confirmar antes de usar em obra
 exemplos/    estaca e talude infinito, prontos para rodar
 backup/      cópias da fase 0 e da fase 1 como estavam antes da junção (não instalar)
 ```
@@ -56,7 +57,7 @@ Dois cliques em `instalar.bat` (uma vez) e em `PROGRAMA_AOKI.bat`. Abre uma pág
 
 ## App de Monte Carlo de cenários (Fase 4)
 
-Dois cliques em `PROGRAMA_CENARIOS.bat`. Simula o fator de segurança (FS) de sapata, estaca, tubulão, muro de arrimo, talude infinito ou de uma fórmula escrita pelo usuário, e compara cenários como nível d'água alto e carga máxima. Gera memória de cálculo em PDF, Word e HTML, amostras em CSV e configuração em JSON. Guia em [docs/fase4/app_cenarios.md](docs/fase4/app_cenarios.md).
+Dois cliques em `PROGRAMA_CENARIOS.bat`. Simula o fator de segurança (FS) de sapata, estaca, tubulão, muro de arrimo, talude infinito ou de uma fórmula escrita pelo usuário, e compara cenários como nível d'água alto e carga máxima. Gera memória de cálculo em PDF, Word e HTML, amostras em CSV e configuração em JSON. Guia em [docs/fase4/app_cenarios.md](docs/fase4/app_cenarios.md). Antes de usar em obra, veja as [pendências](docs/pendencias.md).
 
 ## Documentos da Fase 0
 

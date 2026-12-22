@@ -68,6 +68,8 @@ Os testes estão em `testes/test_fase4_cenarios.py`.
 
 ## Limitações
 
+Dúvidas a confirmar antes de usar em obra: [pendências](../pendencias.md).
+
 - Sem recalque (Fase 6), ruptura global nem equilíbrio limite de taludes profundos (Fase 10).
 - As entradas são médias do volume de solo envolvido. A redução de variância pela escala de flutuação vem na Fase 2.
 - Abaixo de 1 em 1 milhão, a pf só serve para comparar cenários.
