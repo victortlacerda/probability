@@ -10,7 +10,7 @@ import nucleo
 
 MODULOS = ["distribuicoes", "ajuste", "transformacao", "amostragem", "problema",
            "momentos", "form", "monte_carlo", "importancia", "sistemas", "fs_probabilistico", "cenarios", "formula",
-           "comparador", "analise", "graficos"]
+           "comparador", "inverso", "analise", "graficos"]
 
 
 def assinatura(obj):

@@ -84,3 +84,4 @@ figure { margin: 0 0 18px; } figure svg { width: 100%; height: auto; } figcaptio
 #formulario .campo.largo select, #formulario .campo.largo input { width: 100%; min-width: 0; }
 @media (max-width: 700px) { header { position: static; flex-direction: column; } main, .cartao.largo { padding: 12px; margin: 0; } main { grid-template-columns: minmax(0, 1fr); }
   .campo, .campo.largo { grid-template-columns: 1fr 120px 60px; } }
+tr.linha-marca td { background: var(--azul-claro); font-weight: 600; }

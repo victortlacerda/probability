@@ -27,13 +27,14 @@ from .formula import Formula
 from .fs_probabilistico import (Decomposicao, beta_fs, cv_carga_total, cv_produto, decompor_fs,
                                 fs_para_beta, pf_fs)
 from .importancia import amostragem_importancia
+from .inverso import Raiz, conferir, custo_esperado, menor_que_atende
 from .momentos import fosm, pem
 from .monte_carlo import beta_de_pf, intervalo_clopper_pearson, monte_carlo, n_necessario
 from .problema import FuncaoDesempenho, Problema, ResultadoMetodo, matriz_correlacao
 from .sistemas import correlacao_modos, g_paralelo, g_serie, paralelo, phi2, serie
 from .transformacao import Nataf, correlacao_nataf
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "Variavel", "TIPOS", "analisar", "Resultado", "METODOS", "Problema",
@@ -46,4 +47,5 @@ __all__ = [
     "Decomposicao", "serie", "paralelo", "phi2", "correlacao_modos", "g_serie", "g_paralelo",
     "Motor", "Cenario", "ResultadoCenario", "ResultadoSaida", "CONJUNTO", "Formula",
     "comparar", "Comparacao", "Linha", "comparar_formas", "Forma", "fatores_parciais", "FatorParcial", "pf_exata_R_S", "superficie_2d",
+    "menor_que_atende", "Raiz", "conferir", "custo_esperado",
 ]

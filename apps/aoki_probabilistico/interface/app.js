@@ -1,6 +1,8 @@
 // Interface do app de Aoki: formulário, tabelas editáveis, resultados e memória de cálculo.
 "use strict";
-let ESQ, P, RES = null, aba = "Resultado", solucoes = [], calculada = "", links = null;
+let ESQ, P, RES = null, aba = "Resultado", solucoes = [], calculada = "", links = null, INV = null, linksInv = null, pedidoInv = "";
+// o projeto inverso não altera o resultado principal
+const chave = () => { const { inverso, ...r } = P; return JSON.stringify(r); };
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, ...filhos) => {
   const e = document.createElement(tag);
@@ -128,12 +130,12 @@ function baixar(nome, texto) {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function estado(t, erro) { const s = $("#estado"); s.textContent = t; s.className = erro ? "nok" : "dica"; }
-function marcar() { if (RES && JSON.stringify(P) !== calculada) estado("Os dados mudaram. Calcule de novo."); }
+function marcar() { if (RES && chave() !== calculada) estado("Os dados mudaram. Calcule de novo."); }
 
 // ------------------------------------------------------------------ resultados
-const ABAS = ["Resultado", "Planta", "Curvas", "Norma", "Comparar soluções", "Memória de cálculo", "Siglas"];
+const ABAS = ["Resultado", "Planta", "Curvas", "Norma", "Projeto inverso", "Comparar soluções", "Memória de cálculo", "Siglas"];
 const tab = (cab, linhas) => el("div", { class: "rol" }, el("table", { class: "tab" }, el("tr", {}, cab.map((c) => el("th", {}, c))), linhas.map((l) => el("tr", {}, l.map((c) => el("td", {}, String(c)))))));
-const figura = (k) => { const f = RES.figuras.find((x) => x.chave === k); if (!f) return null;
+const figura = (k, de = RES) => { const f = de.figuras.find((x) => x.chave === k); if (!f) return null;
   const e = el("figure"); e.innerHTML = f.svg; e.firstChild.setAttribute("role", "img"); e.firstChild.setAttribute("aria-label", f.legenda); e.append(el("figcaption", {}, f.legenda + ".")); return e; };
 const t = (s) => el("p", {}, s), h = (s) => el("h3", {}, s);
 
@@ -146,6 +148,7 @@ function desenhar() {
   }
   if (aba === "Comparar soluções") return comparar(c);
   if (!RES) return c.replaceChildren(el("p", { class: "dica" }, "Preencha os dados e clique em Calcular."));
+  if (aba === "Projeto inverso") return inverso(c);
   const r = RES, i = r.dist === "lognormal" ? 1 : 2;
   const corpo = {
     "Resultado": () => [
@@ -168,10 +171,62 @@ function desenhar() {
 }
 
 async function memoria(e) {
-  if (JSON.stringify(P) !== calculada) return estado("Os dados mudaram. Calcule antes de gerar a memória.", true);
+  if (chave() !== calculada) return estado("Os dados mudaram. Calcule antes de gerar a memória.", true);
   e.target.disabled = true; e.target.textContent = "Gerando...";
   try { links = await api("/api/memoria", P); estado("Memória gerada."); } catch (x) { estado(x.message, true); }
   desenhar();
+}
+
+// ------------------------------------------------------------------ projeto inverso (Fase 7)
+const CAMPOS_INV = () => { const I = P.inverso, alvos = ESQ.inverso.alvos; return [
+  ["O que procurar", [
+    ["variavel", "Geometria procurada", "", "A outra dimensão fica como está nos dados da estaca.", [["comprimento", "Comprimento"], ["diametro", "Diâmetro"]]],
+    ["alvo", "Alvo de confiabilidade", "", "Índice de confiabilidade (β) que a estaca deve atingir.", alvos],
+    I.alvo === alvos.at(-2) && ["alvo_beta", "Índice de confiabilidade (β) alvo"],
+    I.alvo === alvos.at(-1) && ["alvo_n", "Uma falha a cada quantas estacas"],
+    ["carga", "Estaca de referência", "", "", [["maior", "A mais carregada"], ["media", "Carga média"]]],
+    ["distribuicao", "Distribuição das variáveis", "", "", [["lognormal", "Lognormal"], ["normal", "Normal (conservadora)"]]],
+    ["com_prova", "Há provas de carga na fase de projeto", "", "Reduz de 2,0 para 1,6 o fator de segurança (FS) global usado na comparação.", "sim"],
+    ["de", "Buscar de", "m", "Vazio usa a faixa automática."], ["ate", "até", "m"], ["passo", "Passo", "m", "Vazio usa 0,5 m no comprimento e 0,05 m no diâmetro."]]],
+  ["Custos", [
+    ["custo_metro", "Custo da estaca por metro", "R$/m", I.variavel === "diametro" ? "Do diâmetro atual. Cresce com a área da seção." : ""], ["custo_bloco", "Custo do bloco por estaca", "R$"], ["custo_mobilizacao", "Mobilização da obra", "R$"],
+    ["falha_reforco", "Falha: reforço", "R$"], ["falha_atraso", "Falha: atraso", "R$"], ["falha_dano", "Falha: dano", "R$", "Custos de uma estaca que falha."]]]]; };
+
+function inverso(c) {
+  if (!solos()) return c.replaceChildren(t("O projeto inverso precisa das sondagens. Em “De onde vem a resistência”, escolha Sondagens (projeto) e calcule."));
+  const I = P.inverso;
+  const cp = ([k, rot, un = "", ajuda = "", op]) => {
+    const id = "i_" + k, muda = (v, refaz) => { I[k] = v; if (/^(custo|falha)_/.test(k)) I.custos_exemplo = false; if (refaz) { inverso(c); document.getElementById(id)?.focus(); } else aviso(); };
+    let i;
+    if (op === "sim") i = el("input", { id, type: "checkbox", checked: I[k], onchange: () => muda(i.checked, true) });
+    else if (op) { i = el("select", { id, onchange: () => muda(i.value, true) }, op.map((o) => { const [v, x] = Array.isArray(o) ? o : [o, o]; return el("option", { value: v }, x); })); i.value = I[k]; }
+    else i = el("input", { id, value: String(I[k]).replace(".", typeof I[k] === "number" ? "," : "."), oninput: () => muda(i.value) });
+    return el("div", { class: "campo" + (op && op !== "sim" ? " largo" : "") }, el("label", { for: id }, rot), i, el("span", { class: "un" }, un), ajuda && el("div", { class: "ajuda" }, ajuda));
+  };
+  const erro = el("p", { class: "dica", role: "status" });
+  const velho = () => INV && JSON.stringify(I) !== pedidoInv;
+  const aviso = () => { erro.className = "dica"; erro.textContent = velho() ? "Os dados mudaram. Calcule de novo." : ""; };
+  const pedir = async (e, texto, f) => {
+    if (chave() !== calculada) { erro.className = "nok"; erro.textContent = "Os dados da esquerda mudaram. Clique em Calcular antes."; return; }
+    const rot = e.target.textContent; e.target.disabled = true; e.target.textContent = texto;
+    try { await f(); inverso(c); } catch (x) { erro.className = "nok"; erro.textContent = x.message; e.target.disabled = false; e.target.textContent = rot; }
+  };
+  const corpo = [t("O cálculo usual parte da estaca e chega ao índice de confiabilidade (β). Aqui é o contrário: escolha o alvo, e o app acha a menor estaca que o atinge e a de menor custo total, com o risco incluído."),
+    ...CAMPOS_INV().map(([n, cs]) => el("details", { class: "grupo", open: n === "Custos" ? !INV : true }, el("summary", {}, n), el("div", { class: "corpo" }, cs.filter(Boolean).map(cp)))),
+    el("div", { class: "botoes" }, el("button", { onclick: (e) => pedir(e, "Calculando...", async () => { const p = JSON.stringify(I); INV = await api("/api/inverso", { projeto: P, inverso: I }); pedidoInv = p; linksInv = null; }) }, "Calcular projeto inverso")), erro];
+  if (INV) {
+    const r = INV;
+    const varre = tab(r.cabVarredura.concat("Marca"), r.varredura.map((l, k) => [...l, (r.marcas[k] || []).join(", ")]));
+    Object.keys(r.marcas).forEach((k) => varre.querySelectorAll("tr")[+k + 1].classList.add("linha-marca"));
+    corpo.push(el("div", { class: "numeros" }, r.numeros.map(([v, x]) => el("div", {}, el("b", {}, v), el("span", {}, x)))), r.conclusao.map(t), r.avisos.map((a) => el("p", { class: "aviso" }, a)),
+      figura("inv_beta", r), el("p", { class: "dica" }, [r.exato, r.simulacao].join(" ")), h("Custo e risco"), figura("inv_custo", r),
+      t("Estaca curta é barata, mas o risco domina. Estaca longa quase não tem risco, mas custa mais. O mínimo equilibra os dois."),
+      h("Ganho em relação à norma, por sondagem"), tab(r.cabTrechos, r.trechos), el("p", { class: "dica" }, "A linha de cada sondagem não inclui a variação entre sondagens nem a incerteza da distância até a estaca."),
+      h("Terreno homogêneo ou variável"), figura("inv_cv", r) || t("Nenhuma dispersão da faixa analisada atinge o alvo."), h("Todos os valores calculados"), varre,
+      h("Memória de cálculo"), el("div", { class: "botoes" }, el("button", { class: "sec", onclick: (e) => velho() ? aviso() : pedir(e, "Gerando...", async () => { linksInv = await api("/api/memoria_inverso", { projeto: P, inverso: I }); }) }, "Gerar memória do projeto inverso")),
+      linksInv && el("p", { class: "links" }, ["pdf", "docx", "html"].map((f) => el("a", { href: linksInv[f], target: "_blank" }, { pdf: "Abrir PDF", docx: "Baixar Word", html: "Abrir HTML" }[f]))));
+  }
+  c.replaceChildren(...corpo.flat().filter(Boolean)); aviso();
 }
 
 function comparar(c) {
@@ -191,17 +246,17 @@ function comparar(c) {
 }
 
 async function calcular() {
-  const b = $("#bt-calcular"), pedido = JSON.stringify(P);
+  const b = $("#bt-calcular"), pedido = chave();
   b.disabled = true; estado("Calculando...");
   try {
-    RES = await api("/api/calcular", P); calculada = pedido; links = null; estado("Resultado atualizado."); marcar(); desenhar();
+    RES = await api("/api/calcular", P); calculada = pedido; links = null; INV = null; linksInv = null; estado("Resultado atualizado."); marcar(); desenhar();
   } catch (e) {
     RES = null; estado("Não foi possível calcular."); if (["Siglas", "Comparar soluções"].includes(aba)) aba = "Resultado";
     desenhar(); $("#conteudo").replaceChildren(el("div", { class: "erro-caixa", role: "alert" }, e.message));
   }
   b.disabled = false;
 }
-function abrir(p) { P = { ...structuredClone(ESQ.padrao), ...p }; P.tabelas = { ...p.tabelas }; formulario(); calcular(); }
+function abrir(p) { P = { ...structuredClone(ESQ.padrao), ...p }; P.tabelas = { ...p.tabelas }; P.inverso = { ...ESQ.inverso.padrao, ...p.inverso }; formulario(); calcular(); }
 
 $("#bt-calcular").onclick = calcular;
 $("#bt-exemplo").onclick = async () => abrir(await api("/api/exemplo"));

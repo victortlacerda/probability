@@ -2,6 +2,23 @@
 
 Lista do que falta confirmar antes de usar os apps em obra. Ao resolver um item, marque com `[x]` e anote a data, a decisão e a fonte.
 
+## Fase 7: projeto inverso, custo × risco e bloco como sistema
+
+### Decisões do responsável técnico
+
+- [ ] **Ruptura frágil ou dúctil da estaca.** A tela do bloco abre em ruptura frágil, leitura literal do roteiro ("as restantes suportam a carga"). Ruptura do solo costuma ser mais próxima da dúctil; ruptura estrutural, da frágil.
+  *Efeito:* com estacas independentes, muda a probabilidade de falha (pf) do bloco de 6 estacas de 5,4% para 0,002%. Com correlação realista, de 5,7% para 3,9%.
+- [ ] **Erro do método comum às estacas do bloco.** O app supõe correlação total para essa parcela. É a hipótese que mais reduz o ganho de redundância.
+- [ ] **Coeficiente de variação (CV) do viés no tubulão e no bloco.** Usa 0,30, valor de partida sem calibração. Substituir na Fase 8.
+- [ ] **Custos.** Os valores preenchidos são exemplos inventados. Informar os da obra, principalmente o custo da falha, que define o comprimento de menor custo.
+- [ ] **Alvo de confiabilidade.** A tela abre em 2,33 (pf de 1%). Com 3,09, o exemplo não tem solução até o fim das sondagens com diâmetro de 0,40 m.
+
+### A conferir
+
+- [ ] **Escala de flutuação horizontal de 50 m.** Valor de literatura para ensaio de cone (3 a 80 m, média de 47,9 m), lido em fonte secundária que cita Kulhawy e Phoon (1996). A Fase 2 deve estimar a do terreno.
+- [ ] **NBR 6122, travamento de blocos de 1 e 2 estacas.** Os avisos do app seguem a prática usual. Conferir o texto na edição vigente.
+- [ ] **Teste no Windows:** aba "Projeto inverso" do `PROGRAMA_AOKI.bat` e as páginas novas dos apps tubulao e blocos-coroamento.
+
 ## Fase 5: comparador de métodos
 
 - [ ] **Diferença aceita no índice de confiabilidade (β).** O app chama um método de suficiente quando a diferença para a referência é de até 0,10. É uma escolha deste projeto, sem fonte normativa.

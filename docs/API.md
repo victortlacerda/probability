@@ -1,4 +1,4 @@
-# Referência da API — nucleo 0.3.0
+# Referência da API — nucleo 0.4.0
 
 Gerado automaticamente por `gerar_docs.py` a partir das docstrings.
 
@@ -971,6 +971,58 @@ Malha de G no plano (u_i, u_j) do espaço normal padrão, com as outras coordena
 
 Retorna ``x``, ``y`` (eixos) e ``G`` (n × n). Com mais de duas variáveis, passe o ponto de projeto em ``u_fixo``:
 o corte contém o ponto de projeto, que continua sendo o mais próximo da origem dentro dele.
+```
+
+## `nucleo.inverso`
+
+Projeto inverso por confiabilidade e decisão por custo e risco (Fase 7A e 7B).
+
+O problema direto calcula β de uma geometria. O inverso procura a menor geometria :math:`x` com
+
+.. math::
+   \beta(x) \ge \beta_{alvo}
+
+por varredura (acha o intervalo) e bisseção (acha o ponto). A varredura vem antes porque β pode cair
+quando a ponta passa para uma camada mais fraca; a bisseção sozinha poderia parar no cruzamento errado.
+
+Custo total esperado, com custo inicial :math:`C_0` e custo da falha :math:`C_f`:
+
+.. math::
+   E[C] = C_0(x) + p_f(x)\, C_f
+
+Referências: Ang, A. H-S.; Tang, W. H. *Probability Concepts in Engineering*, 2. ed., Wiley, 2007.
+Zhang, J. *Probability analysis in civil engineering*, capítulos 5 e 8.
+
+### `Raiz(exato: 'float | None', adotado: 'float | None', recuos: 'list', iteracoes: 'list') -> None` (classe)
+
+```text
+Menor geometria que atende ao alvo.
+```
+
+
+### `conferir(problema: 'Problema', n: 'int' = 1000000, semente: 'int' = 1) -> 'ResultadoMetodo'` (função)
+
+```text
+Confere o FORM por simulação: Monte Carlo ou, com pf abaixo de 1 em 10 mil, amostragem por importância.
+```
+
+### `custo_esperado(custo_inicial, pf, custo_falha)` (função)
+
+```text
+Custo total esperado, :math:`C_0 + p_f C_f`. Aceita vetores.
+```
+
+### `menor_que_atende(f, alvo: 'float', candidatos, valores=None, tol: 'float' = 0.01) -> 'Raiz'` (função)
+
+```text
+Menor ``x`` com ``f(x) >= alvo``.
+
+``candidatos`` são as geometrias de obra, em ordem crescente (ex.: a cada 0,5 m). ``tol`` é a
+precisão da bisseção, na unidade de ``x``.
+
+>>> r = menor_que_atende(lambda L: 0.2 * L, 3.09, np.arange(5, 30, .5))
+>>> r.adotado, round(r.exato, 2)
+(15.5, 15.45)
 ```
 
 ## `nucleo.analise`

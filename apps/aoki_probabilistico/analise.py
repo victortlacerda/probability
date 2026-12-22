@@ -32,7 +32,7 @@ PADRAO = {
     "formula": "Brix", "equivalente": True,
     "vies_auto": True, "creditar_vies": False, "vies_media": 1.0, "vies_cv": .30, "cv_qd": .07, "cv_ql": .29,
     "alvo": "Whitman (1984), pf de 0,1%", "alvo_n": 1000, "alvo_periodo": "vida útil", "distribuicao": "automática",
-    "tabelas": {},
+    "tabelas": {}, "inverso": {},
 }
 
 

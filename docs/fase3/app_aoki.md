@@ -74,6 +74,10 @@ As diferenças na segunda casa vêm do arredondamento dos dados publicados. O ar
 
 Os artigos não trazem aqui as sondagens originais, então a validação cobre as fórmulas de confiabilidade. Os métodos semiempíricos foram conferidos com contas feitas à mão nos testes.
 
+## Projeto inverso
+
+A aba "Projeto inverso", da Fase 7, está descrita em [fase7/projeto_inverso.md](../fase7/projeto_inverso.md).
+
 ## Limitações
 
 - Carga do pilar dividida igualmente entre as estacas, sem momentos, atrito negativo nem efeito de grupo.

@@ -131,3 +131,60 @@ def salvar(funcao, *args, formato="png") -> bytes:
         b = io.BytesIO()
         fig.savefig(b, format=formato, dpi=200, facecolor="white")
     return b.getvalue()
+
+
+# ------------------------------------------------------------------ projeto inverso (Fase 7)
+def _marca(ax, x, texto, cor, estilo="--"):
+    ax.axvline(x, color=cor, ls=estilo, lw=1.3, label=texto)
+
+
+def inverso_beta(v, eixo):
+    t, k = v.todo, v.rotulo[3]
+    f, ax = _nova()
+    for q in v.trechos[1:]:
+        ax.plot([a["x"] for a in q.pontos], [a["beta"] for a in q.pontos], color="#C3C8D0", lw=1, label="Cada sondagem" if q is v.trechos[1] else None)
+    ax.plot([a["x"] for a in t.pontos], [a["beta"] for a in t.pontos], "o-", color=AZUL, lw=2, ms=4, label="Terreno todo")
+    ax.axhline(v.beta_alvo, color=TINTA, lw=1, ls="--", label=f"Alvo ({num(v.beta_alvo)})")
+    if t.alvo.adotado is not None:
+        _marca(ax, t.alvo.adotado, f"Pelo alvo ({num(t.alvo.adotado, k)} m)", AZUL)
+    if t.norma.adotado is not None:
+        _marca(ax, t.norma.adotado, f"Pela norma ({num(t.norma.adotado, k)} m)", LARANJA, ":")
+    ax.set(xlabel=eixo, ylabel="Índice de confiabilidade (β)")
+    for e in (ax.xaxis, ax.yaxis):
+        _virgula(e)
+    ax.legend(frameon=False, fontsize=9)
+    return f
+
+
+def inverso_custo(v, eixo):
+    c, t, k = v.custos, v.todo, v.rotulo[3]
+    f, ax = _nova(3.9)
+    x, i = c["x"], c["otimo"]
+    ax.plot(x, c["inicial"] / 1e3, color=CINZA, lw=1.6, label="Custo inicial")
+    ax.plot(x, c["risco"] / 1e3, color=CINZA, lw=1.6, ls="--", label="Risco: pf × custo da falha")
+    ax.plot(x, c["total"] / 1e3, color=AZUL, lw=2.2, label="Custo total esperado")
+    ax.plot(x[i], c["total"][i] / 1e3, "o", color=AZUL, ms=9, mec="white", zorder=5, label=f"Mínimo ({num(x[i], k)} m)")
+    if t.norma.adotado is not None:
+        _marca(ax, t.norma.adotado, f"Pela norma ({num(t.norma.adotado, k)} m)", LARANJA, ":")
+    if t.alvo.adotado is not None:
+        _marca(ax, t.alvo.adotado, f"Pelo alvo ({num(t.alvo.adotado, k)} m)", TINTA)
+    base = c["total"][i] / 1e3
+    ax.set(xlabel=eixo, ylabel="Custo por estaca (mil R$)", ylim=(0, min(c["total"].max() / 1e3 * 1.05, base * 4) or 1))
+    for e in (ax.xaxis, ax.yaxis):
+        _virgula(e)
+    ax.legend(frameon=False, fontsize=9)
+    return f
+
+
+def inverso_cv(v, eixo):
+    cv, x, atual = v.curva_cv
+    f, ax = _nova(3.2)
+    ax.plot(cv, x, "o-", color=AZUL, lw=2, ms=5, label=f"Para o alvo de {num(v.beta_alvo)}")
+    if v.todo.norma.adotado is not None:
+        ax.axhline(v.todo.norma.adotado, color=LARANJA, ls=":", lw=1.5, label="Pela norma, qualquer que seja a dispersão")
+    ax.axvline(atual, color=TINTA, ls="--", lw=1, label=f"Este projeto ({num(atual)})")
+    ax.set(xlabel="Coeficiente de variação (CV) da resistência, solo e método", ylabel=eixo)
+    for e in (ax.xaxis, ax.yaxis):
+        _virgula(e)
+    ax.legend(frameon=False, fontsize=9)
+    return f
