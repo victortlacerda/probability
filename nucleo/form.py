@@ -77,16 +77,17 @@ def form(problema: Problema, u0=None, tol: float = 1e-6, tol_u: float = 1e-5,
     ResultadoMetodo
         ``detalhes``: ``u_estrela``, ``x_estrela`` (dict por variável),
         ``alfa``, ``importancia`` (:math:`\\alpha_i^2`), ``gama``,
-        ``iteracoes``, ``historico_beta``, ``convergiu``.
+        ``iteracoes``, ``historico_beta``, ``historico_u``, ``historico_G`` e
+        ``historico_grad`` (um item por ponto visitado), ``convergiu``.
     """
     t0 = time.perf_counter()
     ev0 = problema.g.n_avaliacoes
     d = problema.d
     u = np.zeros(d) if u0 is None else np.asarray(u0, float).copy()
-    G0, _ = _G_e_gradiente(problema, np.zeros(d), h)
-    escala = abs(G0) if G0 != 0 else 1.0
     Gu, grad = _G_e_gradiente(problema, u, h)
-    hist = []
+    G0 = float(problema.G_u(np.zeros((1, d)))[0]) if np.any(u) else Gu
+    escala = abs(G0) if G0 != 0 else 1.0
+    hist, trilha = [], []
     convergiu = False
     k = 0
     for k in range(1, max_iter + 1):
@@ -96,6 +97,7 @@ def form(problema: Problema, u0=None, tol: float = 1e-6, tol_u: float = 1e-5,
         alfa = -grad / ng
         beta_k = float(alfa @ u)
         hist.append(beta_k)
+        trilha.append((u.copy(), Gu, grad.copy()))
         colin = np.linalg.norm(u - beta_k * alfa) / max(1.0, np.linalg.norm(u))
         if k > 1 and abs(Gu) / escala <= tol and colin <= tol_u:
             convergiu = True
@@ -130,6 +132,9 @@ def form(problema: Problema, u0=None, tol: float = 1e-6, tol_u: float = 1e-5,
         "importancia": _d(problema.nomes, alfa ** 2),
         "gama": _d(problema.nomes, gama),
         "alfa_vetor": alfa, "iteracoes": k, "historico_beta": hist,
+        "historico_u": np.array([t[0] for t in trilha]),
+        "historico_G": np.array([t[1] for t in trilha]),
+        "historico_grad": np.array([t[2] for t in trilha]),
         "convergiu": convergiu, "algoritmo": metodo,
         "g_no_ponto": float(Gu + problema.limite),
     }

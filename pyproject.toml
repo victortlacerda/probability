@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geo-confiabilidade"
-version = "0.2.0"
+version = "0.3.0"
 description = "Confiabilidade em geotecnia e fundações: probabilidade de falha, índice de confiabilidade e fator de segurança probabilístico"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,6 +21,7 @@ dependencies = [
 [project.optional-dependencies]
 apps = ["reportlab>=4.0", "python-docx>=1.1", "Pillow>=10"]
 dev = ["pytest>=7.4"]
+caderno = ["jupyterlab>=4.0"]
 
 [tool.setuptools.packages.find]
 include = ["nucleo*", "geotecnia*", "relatorio*"]

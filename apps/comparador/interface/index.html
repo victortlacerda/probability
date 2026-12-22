@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Comparador de métodos de confiabilidade</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/estilo.css">
+<link rel="stylesheet" href="/static/comparador.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Comparador de métodos de confiabilidade</h1>
+    <p class="sub">Resolve o mesmo problema por quatro métodos e mostra qual é suficiente e quanto custa cada um.
+      Preencha à esquerda e clique em Comparar.</p>
+  </div>
+  <div class="acoes-topo">
+    <button id="bt-abrir" class="sec">Abrir projeto</button>
+    <button id="bt-salvar" class="sec">Salvar projeto</button>
+    <input id="arq" type="file" accept=".json" hidden>
+  </div>
+</header>
+<main>
+  <section>
+    <div id="formulario"></div>
+    <div class="fixo"><button id="bt-calcular">Comparar</button><span id="estado" class="dica" role="status"></span></div>
+  </section>
+  <section id="painel">
+    <div class="cartao">
+      <div class="abas" id="abas" role="tablist"></div>
+      <div id="conteudo"><p class="dica">Calculando o exemplo...</p></div>
+    </div>
+  </section>
+</main>
+<footer>Fase 5 do projeto geo-confiabilidade. O cálculo roda no seu computador; os arquivos ficam na pasta <code>resultados</code>.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

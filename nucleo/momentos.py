@@ -76,7 +76,7 @@ def fosm(problema: Problema, passo: float = 1e-4) -> ResultadoMetodo:
     var = float(grad @ Cg)
     sg = np.sqrt(var)
     mg = float(g[0])
-    beta = mg / sg
+    beta = float(mg / sg)
     det = {"media_g": mg + problema.limite, "desvio_g": float(sg),
            "gradiente": {k: float(v) for k, v in zip(problema.nomes, grad)},
            "contribuicao": {k: float(v) for k, v in zip(problema.nomes, grad * Cg / var)}}
@@ -114,7 +114,7 @@ def pem(problema: Problema) -> ResultadoMetodo:
     m2 = float(pesos @ (g - m1) ** 2)
     m3 = float(pesos @ (g - m1) ** 3)
     sg = np.sqrt(m2)
-    beta = m1 / sg
+    beta = float(m1 / sg)
     det = {"media_g": m1 + problema.limite, "desvio_g": float(sg),
            "assimetria_g": m3 / sg ** 3 if sg > 0 else 0.0,
            "pontos": X, "pesos": pesos, "valores_g": g + problema.limite}

@@ -2,6 +2,13 @@
 
 Lista do que falta confirmar antes de usar os apps em obra. Ao resolver um item, marque com `[x]` e anote a data, a decisão e a fonte.
 
+## Fase 5: comparador de métodos
+
+- [ ] **Diferença aceita no índice de confiabilidade (β).** O app chama um método de suficiente quando a diferença para a referência é de até 0,10. É uma escolha deste projeto, sem fonte normativa.
+  *Como resolver:* definir o valor que você quer defender em aula e nos artigos. Muda no grupo Critérios da tela.
+- [ ] **Valores nominais dos fatores parciais.** Sem valor informado, o app usa a média. Para a Fase 8, decidir quais valores característicos usar em cada parâmetro.
+- [ ] **Teste no Windows:** executar `PROGRAMA_COMPARADOR.bat` e `ABRIR_CADERNO.bat`. Até aqui o app só foi usado em Linux.
+
 ## Fase 4: Monte Carlo de cenários
 
 ### Decisões do responsável técnico

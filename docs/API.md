@@ -1,4 +1,4 @@
-# Referência da API — nucleo 0.2.0
+# Referência da API — nucleo 0.3.0
 
 Gerado automaticamente por `gerar_docs.py` a partir das docstrings.
 
@@ -469,7 +469,8 @@ Retorna
 ResultadoMetodo
     ``detalhes``: ``u_estrela``, ``x_estrela`` (dict por variável),
     ``alfa``, ``importancia`` (:math:`\alpha_i^2`), ``gama``,
-    ``iteracoes``, ``historico_beta``, ``convergiu``.
+    ``iteracoes``, ``historico_beta``, ``historico_u``, ``historico_G`` e
+    ``historico_grad`` (um item por ponto visitado), ``convergiu``.
 ```
 
 ## `nucleo.monte_carlo`
@@ -850,6 +851,127 @@ Fórmula compilada. ``f.variaveis`` lista as entradas; ``f(**valores)`` avalia.
 ```
 
 - **`Formula.avaliar(self, **valores) -> 'dict'`** — Todos os valores intermediários e o resultado, na chave ``FS``.
+
+## `nucleo.comparador`
+
+Comparador de métodos de confiabilidade (Fase 5, capítulos 4 e 5).
+
+Resolve o mesmo problema pelo método de primeira ordem pela média (FOSM), pelas estimativas pontuais de
+Rosenblueth (PEM), pelo método avançado de primeira ordem (FORM) e por Monte Carlo, e mede o erro e o custo de cada um.
+
+**Referência.** É a simulação de Monte Carlo. Quando a falha é rara demais para a contagem direta, a referência passa
+a ser a amostragem por importância, conferida contra a contagem direta.
+
+**De onde vem o erro do FOSM.** A diferença para a referência é separada em três parcelas, com a ajuda de um FORM
+auxiliar em que todas as variáveis são trocadas por normais de mesma média e mesmo desvio:
+
+.. math::
+   \beta_{FOSM} - \beta_{ref} = \underbrace{(\beta_{FOSM} - \beta_{FORM}^{normal})}_{\text{linearizar na média}}
+   + \underbrace{(\beta_{FORM}^{normal} - \beta_{FORM})}_{\text{ignorar a distribuição}}
+   + \underbrace{(\beta_{FORM} - \beta_{ref})}_{\text{curvatura da superfície de falha}}
+
+**Fatores parciais (capítulo 9).** Com o ponto de projeto :math:`\mathbf{x}^*`, o fator de cada variável é
+:math:`\gamma_i = x_i^*/x_{n,i}`, e :math:`g(\gamma_1 x_{n,1}, \dots, \gamma_n x_{n,n}) = 0`.
+
+### `Comparacao(problema: 'Problema', linhas: 'list', fosm: 'ResultadoMetodo', pem: 'ResultadoMetodo | None', form: 'ResultadoMetodo | None', monte_carlo: 'ResultadoMetodo', referencia: 'ResultadoMetodo', ic_beta: 'tuple', parcelas: 'dict | None', tolerancia: 'float', avisos: 'list' = <factory>) -> None` (classe)
+
+```text
+Resultado de :func:`comparar`.
+```
+
+- **`Comparacao.tabela(self) -> 'str'`** — Tabela de texto.
+
+### `FatorParcial(nome: 'str', papel: 'str', nominal: 'float', projeto: 'float', fator: 'float', divisor: 'float', tangente: 'bool' = False) -> None` (classe)
+
+```text
+Fator parcial de uma variável, tirado do ponto de projeto.
+```
+
+
+### `Forma(nome: 'str', fosm: 'float | None', pem: 'float | None', form: 'float | None', iteracoes: 'int | None') -> None` (classe)
+
+```text
+β de cada método para um modo de escrever a mesma falha. ``None`` quando não dá para calcular.
+```
+
+
+### `Linha(chave: 'str', metodo: 'str', beta: 'float | None', pf: 'float | None', n_avaliacoes: 'int', erro_beta: 'float | None' = None, erro_pf: 'float | None' = None, no_intervalo: 'bool | None' = None, suficiente: 'bool | None' = None, aviso: 'str' = '') -> None` (classe)
+
+```text
+Um método na tabela comparativa.
+```
+
+
+### `comparar(problema: 'Problema', tolerancia: 'float' = 0.1, algoritmo: 'str' = 'hlrf', semente: 'int' = 2026, cv_alvo: 'float' = 0.02, n_inicial: 'int' = 200000, n_max: 'int' = 2000000, modos=()) -> 'Comparacao'` (função)
+
+```text
+Resolve o problema pelos quatro métodos e mede erro e custo.
+
+Parâmetros
+----------
+problema : Problema
+tolerancia : float
+    Diferença aceita no índice de confiabilidade (β) para chamar o método de suficiente.
+algoritmo : {'hlrf', 'ihlrf'}
+    Algoritmo do FORM. O ``hlrf`` passa para o ``ihlrf`` se não convergir.
+semente : int
+cv_alvo : float
+    Coeficiente de variação (CV) da pf de referência.
+n_inicial, n_max : int
+    Simulações de Monte Carlo. Se ``n_max`` não bastar, a referência é a amostragem por importância.
+modos : list[Problema]
+    Modos de falha isolados, quando ``problema`` é o conjunto deles. Cada ponto de projeto vira um centro
+    da amostragem por importância.
+
+Exemplos
+--------
+>>> p = Problema(lambda R, S: R - S, {'R': Variavel('lognormal', 500, 0.30), 'S': Variavel('lognormal', 350, 0.25)})
+>>> c = comparar(p)
+>>> [round(c[k].beta, 3) for k in ('fosm', 'form')]
+[0.864, 0.898]
+```
+
+### `comparar_formas(variaveis: 'dict', formas: 'dict', correlacao=None) -> 'list[Forma]'` (função)
+
+```text
+Resolve a mesma falha escrita de vários modos.
+
+``formas`` é ``{nome: g}``, com falha em ``g < 0`` em todas. O FOSM e o PEM mudam com a escrita; o FORM não,
+porque só enxerga a superfície de falha.
+
+>>> v = {'R': Variavel('lognormal', 500, 0.30), 'S': Variavel('lognormal', 350, 0.25)}
+>>> f = comparar_formas(v, {'R - S': lambda R, S: R - S, 'R/S - 1': lambda R, S: R / S - 1})
+>>> [(round(x.fosm, 3), round(x.form, 3)) for x in f]
+[(0.864, 0.898), (0.768, 0.898)]
+```
+
+### `fatores_parciais(problema: 'Problema', resultado: 'ResultadoMetodo', nominais: 'dict | None' = None, angulos=()) -> 'list[FatorParcial]'` (função)
+
+```text
+Converte o ponto de projeto do FORM em fatores parciais :math:`\gamma_i = x_i^*/x_{n,i}`.
+
+Parâmetros
+----------
+nominais : dict, opcional
+    Valores nominais ou característicos. Padrão: a média de cada variável.
+angulos : iterável
+    Variáveis em graus cujo fator se aplica à tangente, como o ângulo de atrito.
+```
+
+### `pf_exata_R_S(R: 'Variavel', S: 'Variavel', n: 'int' = 40001) -> 'float'` (função)
+
+```text
+Probabilidade exata de R < S, com R e S independentes: :math:`\int F_R(s)\,f_S(s)\,ds`, integrada em z.
+```
+
+### `superficie_2d(problema: 'Problema', i: 'int' = 0, j: 'int' = 1, u_fixo=None, alcance: 'float' = 4.0, n: 'int' = 161) -> 'dict'` (função)
+
+```text
+Malha de G no plano (u_i, u_j) do espaço normal padrão, com as outras coordenadas em ``u_fixo``.
+
+Retorna ``x``, ``y`` (eixos) e ``G`` (n × n). Com mais de duas variáveis, passe o ponto de projeto em ``u_fixo``:
+o corte contém o ponto de projeto, que continua sendo o mais próximo da origem dentro dele.
+```
 
 ## `nucleo.analise`
 

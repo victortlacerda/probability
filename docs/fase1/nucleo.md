@@ -41,7 +41,7 @@ Saída (semente 2026, 10⁶ simulações; pf exata por integração numérica = 
 Método                              β          pf   aval. g  tempo (s)  observação
 FOSM                           1.6440  5.0089e-02         5      0.001  μg=600; σg=365
 PEM (Rosenblueth)              1.6440  5.0089e-02         4      0.000  μg=600; σg=365
-FORM                           2.1028  1.7740e-02        40      0.004  6 iterações
+FORM                           2.1028  1.7740e-02        35      0.004  6 iterações
 Monte Carlo                    2.1156  1.7189e-02   1000000      0.253  CV(pf)=0.008; IC95%=[1.694e-02, 1.745e-02]
 Amostragem por importância     2.1158  1.7180e-02     10000      0.003  CV(pf)=0.016; IC95%=[1.665e-02, 1.771e-02]
 ```

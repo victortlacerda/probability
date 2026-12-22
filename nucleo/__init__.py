@@ -19,6 +19,8 @@ from .ajuste import ResultadoAjuste, ajustar, estatistica_ad, tabela_ajuste
 from .amostragem import amostrar, normais_padrao, transformada_inversa
 from .analise import METODOS, Resultado, analisar
 from .cenarios import CONJUNTO, Cenario, Motor, ResultadoCenario, ResultadoSaida
+from .comparador import (Comparacao, FatorParcial, Forma, Linha, comparar, comparar_formas, fatores_parciais, pf_exata_R_S,
+                         superficie_2d)
 from .distribuicoes import TIPOS, Variavel
 from .form import form
 from .formula import Formula
@@ -31,7 +33,7 @@ from .problema import FuncaoDesempenho, Problema, ResultadoMetodo, matriz_correl
 from .sistemas import correlacao_modos, g_paralelo, g_serie, paralelo, phi2, serie
 from .transformacao import Nataf, correlacao_nataf
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "Variavel", "TIPOS", "analisar", "Resultado", "METODOS", "Problema",
@@ -43,4 +45,5 @@ __all__ = [
     "beta_fs", "pf_fs", "fs_para_beta", "cv_carga_total", "cv_produto", "decompor_fs",
     "Decomposicao", "serie", "paralelo", "phi2", "correlacao_modos", "g_serie", "g_paralelo",
     "Motor", "Cenario", "ResultadoCenario", "ResultadoSaida", "CONJUNTO", "Formula",
+    "comparar", "Comparacao", "Linha", "comparar_formas", "Forma", "fatores_parciais", "FatorParcial", "pf_exata_R_S", "superficie_2d",
 ]
