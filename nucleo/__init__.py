@@ -18,8 +18,10 @@ Uso básico::
 from .ajuste import ResultadoAjuste, ajustar, estatistica_ad, tabela_ajuste
 from .amostragem import amostrar, normais_padrao, transformada_inversa
 from .analise import METODOS, Resultado, analisar
+from .cenarios import CONJUNTO, Cenario, Motor, ResultadoCenario, ResultadoSaida
 from .distribuicoes import TIPOS, Variavel
 from .form import form
+from .formula import Formula
 from .fs_probabilistico import (Decomposicao, beta_fs, cv_carga_total, cv_produto, decompor_fs,
                                 fs_para_beta, pf_fs)
 from .importancia import amostragem_importancia
@@ -29,7 +31,7 @@ from .problema import FuncaoDesempenho, Problema, ResultadoMetodo, matriz_correl
 from .sistemas import correlacao_modos, g_paralelo, g_serie, paralelo, phi2, serie
 from .transformacao import Nataf, correlacao_nataf
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "Variavel", "TIPOS", "analisar", "Resultado", "METODOS", "Problema",
@@ -40,4 +42,5 @@ __all__ = [
     "beta_de_pf", "intervalo_clopper_pearson", "n_necessario",
     "beta_fs", "pf_fs", "fs_para_beta", "cv_carga_total", "cv_produto", "decompor_fs",
     "Decomposicao", "serie", "paralelo", "phi2", "correlacao_modos", "g_serie", "g_paralelo",
+    "Motor", "Cenario", "ResultadoCenario", "ResultadoSaida", "CONJUNTO", "Formula",
 ]

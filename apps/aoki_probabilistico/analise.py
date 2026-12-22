@@ -15,7 +15,7 @@ from nucleo import beta_fs, decompor_fs, fs_para_beta, pf_fs
 
 from . import figuras as fig
 from . import siglas
-from .formato import fpf, num
+from ..comum.formato import fpf, num
 
 RAIZ = Path(__file__).resolve().parents[2]
 EXEMPLO = RAIZ / "dados" / "exemplo_aoki"

@@ -12,7 +12,7 @@ from scipy.stats import norm
 from geotecnia.estaqueamento import poligonos_voronoi
 from nucleo import Variavel, pf_fs
 
-from .formato import num
+from ..comum.formato import num
 
 AZUL, LARANJA, TINTA, CINZA = "#1566D1", "#C8650A", "#1F2937", "#9CA3AF"
 CVS = (0.10, 0.20, 0.30, 0.40, 0.50)

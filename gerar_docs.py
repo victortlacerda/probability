@@ -9,7 +9,7 @@ from pathlib import Path
 import nucleo
 
 MODULOS = ["distribuicoes", "ajuste", "transformacao", "amostragem", "problema",
-           "momentos", "form", "monte_carlo", "importancia", "sistemas", "fs_probabilistico",
+           "momentos", "form", "monte_carlo", "importancia", "sistemas", "fs_probabilistico", "cenarios", "formula",
            "analise", "graficos"]
 
 

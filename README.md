@@ -6,7 +6,7 @@ A teoria vem do curso *Probability Analysis in Civil Engineering* (Universidade 
 
 ## Estado atual
 
-**Fases 0, 1 e 3: concluídas.** A Fase 2 e as fases 4 a 10 estão descritas em `docs/roteiro.md`.
+**Fases 0, 1, 3 e 4: concluídas.** A Fase 2 e as fases 5 a 10 estão descritas em `docs/roteiro.md`.
 
 | Fase | Entrega | Situação |
 | --- | --- | --- |
@@ -14,7 +14,8 @@ A teoria vem do curso *Probability Analysis in Civil Engineering* (Universidade 
 | 1 | Biblioteca central de confiabilidade (`nucleo`) | Concluída |
 | 2 | Estatística geotécnica por camada (GeoPerfil) | Próxima |
 | 3 | App do fator de segurança probabilístico de Aoki | Concluída, com sondagens por CSV até a Fase 2 |
-| 4 a 10 | Monte Carlo de cenários, comparador, recalque e contenções, projeto inverso, calibração, atualização bayesiana, superfície de resposta | — |
+| 4 | App de Monte Carlo de cenários do fator de segurança (FS) | Concluída |
+| 5 a 10 | Comparador, recalque e contenções, projeto inverso, calibração, atualização bayesiana, superfície de resposta | — |
 
 ## Estrutura
 
@@ -30,6 +31,7 @@ testes/      casos de validação do curso e da literatura, com resultado espera
 docs/fase0/  caderno de equações, mapa do curso, bibliografia e script de conferência
 docs/fase1/  guia da biblioteca nucleo (métodos, equações, limitações)
 docs/fase3/  guia do app de Aoki (entradas, decisões, validação, fontes)
+docs/fase4/  guia do app de Monte Carlo de cenários
 exemplos/    estaca e talude infinito, prontos para rodar
 backup/      cópias da fase 0 e da fase 1 como estavam antes da junção (não instalar)
 ```
@@ -51,6 +53,10 @@ Guia completo em [docs/fase1/nucleo.md](docs/fase1/nucleo.md) e referência das 
 ## App do fator de segurança probabilístico de Aoki (Fase 3)
 
 Dois cliques em `instalar.bat` (uma vez) e em `PROGRAMA_AOKI.bat`. Abre uma página HTML no navegador, como os apps de contenção, e gera a memória de cálculo passo a passo em PDF, Word e HTML, no padrão da ABNT. Guia em [docs/fase3/app_aoki.md](docs/fase3/app_aoki.md). O exemplo em `dados/exemplo_aoki` é fictício.
+
+## App de Monte Carlo de cenários (Fase 4)
+
+Dois cliques em `PROGRAMA_CENARIOS.bat`. Simula o fator de segurança (FS) de sapata, estaca, tubulão, muro de arrimo, talude infinito ou de uma fórmula escrita pelo usuário, e compara cenários como nível d'água alto e carga máxima. Gera memória de cálculo em PDF, Word e HTML, amostras em CSV e configuração em JSON. Guia em [docs/fase4/app_cenarios.md](docs/fase4/app_cenarios.md).
 
 ## Documentos da Fase 0
 

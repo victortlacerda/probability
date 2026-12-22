@@ -245,6 +245,10 @@ class Variavel:
         precisão quando :math:`\\Phi(z)` fica muito próximo de 1.
         """
         z = np.asarray(z, dtype=float)
+        if "sigma" in self.parametros:  # forma fechada da normal e da lognormal: exata e bem mais rápida
+            return self.parametros["mu"] + self.parametros["sigma"] * z
+        if "zeta" in self.parametros:
+            return np.exp(self.parametros["lambda"] + self.parametros["zeta"] * z)
         return np.where(z <= 0, self._dist.ppf(stats.norm.cdf(z)),
                         self._dist.isf(stats.norm.sf(z)))
 

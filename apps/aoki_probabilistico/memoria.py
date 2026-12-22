@@ -15,7 +15,7 @@ from relatorio import Documento
 
 from . import siglas
 from .analise import Contexto, linhas_norma
-from .formato import fpf, num
+from ..comum.formato import fpf, num
 
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
 ABNT = "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS."

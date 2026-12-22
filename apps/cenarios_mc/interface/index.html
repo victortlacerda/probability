@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Monte Carlo de cenários do fator de segurança</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/estilo.css">
+<link rel="stylesheet" href="/static/cenarios.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Monte Carlo de cenários do fator de segurança</h1>
+    <p class="sub">Sorteia milhares de combinações do solo e das cargas, calcula o fator de segurança (FS) de cada uma e mostra a chance
+      de falha em cada cenário. Preencha à esquerda e clique em Simular.</p>
+  </div>
+  <div class="acoes-topo">
+    <button id="bt-abrir" class="sec">Abrir projeto</button>
+    <button id="bt-salvar" class="sec">Salvar projeto</button>
+    <input id="arq" type="file" accept=".json" hidden>
+  </div>
+</header>
+<main>
+  <section>
+    <div id="formulario"></div>
+    <div class="fixo"><button id="bt-calcular">Simular</button><span id="estado" class="dica" role="status"></span></div>
+  </section>
+  <section id="painel">
+    <div class="cartao">
+      <div class="abas" id="abas" role="tablist"></div>
+      <div id="conteudo"><p class="dica">Simulando o exemplo...</p></div>
+    </div>
+  </section>
+</main>
+<dialog id="dados">
+  <h3 id="dados-titulo"></h3>
+  <p class="dica">Cole os valores medidos, um por linha ou separados por espaço ou ponto e vírgula. O programa calcula a média, o coeficiente de variação (CV) e escolhe a distribuição.</p>
+  <textarea id="dados-texto" rows="8" aria-label="Valores medidos"></textarea>
+  <p id="dados-erro" class="nok"></p>
+  <div class="botoes"><button id="dados-ok">Usar estes dados</button><button id="dados-cancelar" class="sec">Cancelar</button></div>
+</dialog>
+<footer>Fase 4 do projeto geo-confiabilidade. O cálculo roda no seu computador; os arquivos ficam na pasta <code>resultados</code>.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

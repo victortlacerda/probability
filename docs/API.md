@@ -1,4 +1,4 @@
-# Referência da API — nucleo 0.1.0
+# Referência da API — nucleo 0.2.0
 
 Gerado automaticamente por `gerar_docs.py` a partir das docstrings.
 
@@ -552,6 +552,10 @@ corrigidas pelo peso :math:`w = \varphi(\mathbf{v}) / h(\mathbf{v})`:
 Para :math:`p_f \le 10^{-4}` reduz o número de simulações em ordens de grandeza
 em relação ao Monte Carlo simples, sem o erro de modelo do FORM.
 
+Com vários modos de falha, ``u_centro`` pode ser uma matriz (k, d), um ponto de projeto por linha. A
+densidade de amostragem é a média das k normais, e o peso fica
+:math:`w = [\tfrac1k\sum_j \exp(\mathbf{v}^T\mathbf{u}_j^* - \tfrac12\lVert\mathbf{u}_j^*\rVert^2)]^{-1}`.
+
 Referências: Melchers & Beck (2018), cap. 3; Rubinstein, R. Y.; Kroese, D. P.
 *Simulation and the Monte Carlo Method*, 3ª ed., Wiley, 2016.
 
@@ -566,7 +570,7 @@ problema : Problema
 n : int
     Número de simulações.
 u_centro : array, opcional
-    Centro da densidade de amostragem. Padrão: ponto de projeto do FORM
+    Centro da densidade de amostragem, ou matriz (k, d) com vários centros. Padrão: ponto de projeto do FORM
     (executado aqui; suas avaliações entram na contagem).
 rng : int ou numpy.random.Generator, opcional
 
@@ -748,6 +752,104 @@ Devolve infinito se :math:`\beta v_R \ge 1`: na normal nenhum FS atinge esse β.
 ```text
 Probabilidade de falha :math:`p_f = \Phi(-\beta)`.
 ```
+
+## `nucleo.cenarios`
+
+Monte Carlo de cenários para qualquer fórmula de fator de segurança (Fase 4).
+
+O motor recebe uma função que devolve um ou mais fatores de segurança (FS), as entradas (número fixo ou
+:class:`~nucleo.distribuicoes.Variavel`), as correlações e os cenários. Todos os cenários usam as **mesmas**
+normais padrão sorteadas, então a diferença entre eles vem só do cenário.
+
+Para cada cenário e cada verificação:
+
+1. começa com ``n_inicial`` simulações e aumenta até :math:`CV(\hat p_f) \le` ``cv_alvo``;
+2. se isso exigir mais que ``n_max`` simulações, troca para amostragem por importância centrada no ponto de projeto
+   do FORM (um centro por modo de falha, no conjunto);
+3. guarda a distribuição do FS, a probabilidade de FS < 1 (pf) e a de FS menor que o mínimo da norma;
+4. mede a sensibilidade: tornado entre os quantis de 10% e 90% e correlação de postos de Spearman.
+
+### `Cenario(nome: 'str', mudancas: 'list' = <factory>) -> None` (classe)
+
+```text
+Nome e lista de mudanças ``(entrada, ação, valor)`` sobre o caso base.
+
+Ações: ``fixar`` (valor certo), ``media`` (nova média, mesmo CV), ``vezes`` (multiplica a média, mesmo CV) e
+``cv`` (novo coeficiente de variação). Nas entradas fixas, ``media`` e ``vezes`` mudam o valor.
+```
+
+- **`Cenario.aplicar(self, entradas: 'dict') -> 'dict'`** — Entradas do cenário.
+
+### `Motor(funcao, entradas: 'dict', saidas: 'dict', correlacao: 'dict | None' = None, limites: 'dict | None' = None, semente: 'int' = 2026, n_inicial: 'int' = 10000, n_max: 'int' = 500000, cv_alvo: 'float' = 0.1)` (classe)
+
+```text
+Monte Carlo de cenários.
+
+Parâmetros
+----------
+funcao : callable
+    Recebe as entradas por nome (vetores ou números) e devolve ``{verificação: FS}``.
+entradas : dict
+    ``{nome: número ou Variavel}``.
+saidas : dict
+    ``{verificação: FS mínimo da norma ou None}``, com as chaves devolvidas por ``funcao``.
+correlacao : dict, opcional
+    ``{('c', 'phi'): -0.5}``. Pares com entrada fixa são ignorados.
+limites : dict, opcional
+    ``{nome: (mínimo, máximo)}`` físicos. Amostras fora são levadas ao limite e contadas em ``cortes``.
+
+Exemplos
+--------
+>>> m = Motor(lambda R, S: {'FS': R / S}, {'R': Variavel('lognormal', 1200, 0.3), 'S': 600.0}, {'FS': 2.0})
+>>> base, forte = m.simular([Cenario('Solo melhor', [('R', 'vezes', 1.5)])])
+>>> bool(forte.saidas['FS'].pf < base.saidas['FS'].pf)
+True
+```
+
+- **`Motor.avaliar(self, entradas: 'dict') -> 'dict'`** — FS de cada verificação para um conjunto de valores, com o conjunto quando há mais de uma.
+- **`Motor.simular(self, cenarios=(), nome_base: 'str' = 'Caso base') -> 'list[ResultadoCenario]'`** — Roda o caso base e os cenários. O primeiro item da lista é o caso base.
+
+### `ResultadoCenario(nome: 'str', entradas: 'dict', saidas: 'dict', X: 'dict', z: 'dict', n: 'int', cortes: 'dict') -> None` (classe)
+
+```text
+Resultados de um cenário, uma :class:`ResultadoSaida` por verificação.
+```
+
+
+### `ResultadoSaida(nome: 'str', fs_min: 'float | None', fs_medios: 'float', amostra: 'np.ndarray', media: 'float', desvio: 'float', q05: 'float', q95: 'float', pf: 'float', cv_pf: 'float', ic: 'tuple', metodo: 'str', n: 'int', falhas: 'int', p_norma: 'float | None', tornado: 'list', postos: 'dict', convergencia: 'dict', avisos: 'list') -> None` (classe)
+
+```text
+Resultado de uma verificação (um FS) em um cenário.
+```
+
+- **`ResultadoSaida.beta`** — Índice de confiabilidade :math:`\beta = -\Phi^{-1}(p_f)`.
+
+## `nucleo.formula`
+
+Fórmula escrita pelo usuário, avaliada com segurança e em vetores.
+
+Aceita atribuições intermediárias, uma por linha, e uma expressão final (ou ``FS = ...``)::
+
+    q = (G + Q) / (B * L)
+    FS = qu / q
+
+Só entram operações aritméticas, comparações e as funções de :data:`FUNCOES`. Nada de atributos,
+índices, importações ou chamadas a outros nomes. ``^`` é potência. Decimal com vírgula é aceito se
+os argumentos das funções forem separados por ponto e vírgula.
+
+### `Formula(texto: 'str')` (classe)
+
+```text
+Fórmula compilada. ``f.variaveis`` lista as entradas; ``f(**valores)`` avalia.
+
+>>> f = Formula("S = G + Q\nR / S")
+>>> f.variaveis
+['G', 'Q', 'R']
+>>> float(f(R=300, G=100, Q=50))
+2.0
+```
+
+- **`Formula.avaliar(self, **valores) -> 'dict'`** — Todos os valores intermediários e o resultado, na chave ``FS``.
 
 ## `nucleo.analise`
 

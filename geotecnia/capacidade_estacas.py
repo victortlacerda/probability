@@ -267,3 +267,50 @@ def capacidade(sond: Sondagem, estaca: Estaca, metodo: str, prof_topo: float, pr
                     "dz": float(dz[i]), "Rl": float(U * colunas["rl"][i] * dz[i]),
                     **{k: v[i] for k, v in colunas.items()}} for i in np.flatnonzero(dz > 0)])
     return Resistencia(min(Rp, Rl) if limitar_ponta else Rp, Rl, Rp, avisos, det)
+
+
+def capacidade_parametrica(estaca: Estaca, metodo: str, camadas, Np, solo_ponta: str, limitar_ponta: bool | None = None) -> dict:
+    """Resistência a partir de valores médios do N_SPT, para simulação (aceita vetores).
+
+    Parâmetros
+    ----------
+    camadas : lista de (N médio, espessura em m, solo)
+        Trechos do fuste.
+    Np : float ou array
+        N_SPT representativo da ponta, já com a média que o método pede.
+
+    Usa os mesmos coeficientes e limites de :func:`capacidade`.
+    """
+    if metodo not in METODOS:
+        raise ValueError(f"Método desconhecido: {metodo!r}. Use um de {METODOS}.")
+    camadas = [(N, dz, s) for N, dz, s in camadas if np.any(np.asarray(dz) > 0)]
+    if not camadas:
+        raise ValueError("Informe pelo menos uma camada de fuste com espessura positiva.")
+    Ap, U, tipo = estaca.Ap, estaca.U, estaca.tipo
+    L = sum(dz for _, dz, _ in camadas)
+    if metodo == "Aoki-Velloso":
+        F1 = 1 + estaca.dimensao / 0.80 if tipo == "pré-moldada" else _F1[tipo]
+        K, Npl = AV_SOLO[solo_ponta][0], np.minimum(Np, 40)
+        det = {"F1": F1, "F2": 2 * F1, "K": K}
+        Rp = K * Npl / F1 * Ap
+        tr = [{"N": np.minimum(N, 40), "K": AV_SOLO[s][0], "alfa": AV_SOLO[s][1],
+               "rl": AV_SOLO[s][0] * AV_SOLO[s][1] * np.minimum(N, 40) / (2 * F1)} for N, _, s in camadas]
+    elif metodo == "Décourt-Quaresma":
+        a, Npl = 1.0 if tipo in CRAVADAS else _DQ_ALFA[tipo][_classe(solo_ponta)], np.minimum(Np, 50)
+        NL = sum(np.clip(N, 3, 50) * dz for N, dz, _ in camadas) / L
+        det = {"C": _C(solo_ponta), "alfa": a, "NL": NL}
+        Rp = a * _C(solo_ponta) * Npl * Ap
+        b = [1.0 if tipo in CRAVADAS else _DQ_BETA[tipo][_classe(s)] for _, _, s in camadas]
+        tr = [{"N": np.clip(N, 3, 50), "beta": bi, "rl": bi * 10 * (NL / 3 + 1)} for (N, _, _), bi in zip(camadas, b)]
+    else:
+        col, Npl = _TX_COL[tipo], np.minimum(Np, 40)
+        det = {"alfa": _TX_ALFA[_solo_tx(solo_ponta)][col], "beta": _TX_BETA[col]}
+        Rp = det["alfa"] * Npl * Ap
+        tr = [{"N": np.minimum(N, 40), "rl": _TX_BETA[col] * np.minimum(N, 40)} for N, _, _ in camadas]
+    for x, (_, dz, s) in zip(tr, camadas):
+        x.update(dz=dz, solo=s, Rl=U * x["rl"] * dz)
+    Rl = sum(x["Rl"] for x in tr)
+    if limitar_ponta is None:
+        limitar_ponta = tipo not in CRAVADAS
+    Rpa = np.minimum(Rp, Rl) if limitar_ponta else Rp
+    return {**det, "Ap": Ap, "U": U, "Np": Npl, "trechos": tr, "Rl": Rl, "Rp_calc": Rp, "Rp": Rpa, "R": Rl + Rpa, "limitar": limitar_ponta}

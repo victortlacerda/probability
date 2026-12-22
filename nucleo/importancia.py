@@ -11,6 +11,10 @@ corrigidas pelo peso :math:`w = \\varphi(\\mathbf{v}) / h(\\mathbf{v})`:
 Para :math:`p_f \\le 10^{-4}` reduz o número de simulações em ordens de grandeza
 em relação ao Monte Carlo simples, sem o erro de modelo do FORM.
 
+Com vários modos de falha, ``u_centro`` pode ser uma matriz (k, d), um ponto de projeto por linha. A
+densidade de amostragem é a média das k normais, e o peso fica
+:math:`w = [\\tfrac1k\\sum_j \\exp(\\mathbf{v}^T\\mathbf{u}_j^* - \\tfrac12\\lVert\\mathbf{u}_j^*\\rVert^2)]^{-1}`.
+
 Referências: Melchers & Beck (2018), cap. 3; Rubinstein, R. Y.; Kroese, D. P.
 *Simulation and the Monte Carlo Method*, 3ª ed., Wiley, 2016.
 """
@@ -19,6 +23,7 @@ from __future__ import annotations
 import time
 
 import numpy as np
+from scipy.special import logsumexp
 
 from .monte_carlo import beta_de_pf
 from .problema import Problema, ResultadoMetodo
@@ -35,7 +40,7 @@ def amostragem_importancia(problema: Problema, n: int = 10_000, u_centro=None,
     n : int
         Número de simulações.
     u_centro : array, opcional
-        Centro da densidade de amostragem. Padrão: ponto de projeto do FORM
+        Centro da densidade de amostragem, ou matriz (k, d) com vários centros. Padrão: ponto de projeto do FORM
         (executado aqui; suas avaliações entram na contagem).
     rng : int ou numpy.random.Generator, opcional
 
@@ -52,15 +57,19 @@ def amostragem_importancia(problema: Problema, n: int = 10_000, u_centro=None,
         from .form import form
         u_centro = form(problema).u_estrela
     c = np.asarray(u_centro, float)
-    meio_c2 = 0.5 * c @ c
+    centros = np.atleast_2d(c)
+    meio_c2 = 0.5 * np.sum(centros ** 2, axis=1)
     soma = soma2 = 0.0
     feito = 0
     checkpoints = np.unique(np.geomspace(10, max(n, 11), pontos_convergencia).astype(int))
     hn, hpf, hcv = [], [], []
     while feito < n:
         m = min(lote, n - feito)
-        V = rng.standard_normal((m, problema.d)) + c
-        q = np.where(problema.G_u(V) < 0, np.exp(-V @ c + meio_c2), 0.0)
+        V = rng.standard_normal((m, problema.d))
+        V += centros[0] if len(centros) == 1 else centros[rng.integers(len(centros), size=m)]
+        falha = problema.G_u(V) < 0
+        q = np.zeros(m)
+        q[falha] = np.exp(-logsumexp(V[falha] @ centros.T - meio_c2, axis=1, b=1 / len(centros)))
         cs, cs2 = soma + np.cumsum(q), soma2 + np.cumsum(q * q)
         for k in checkpoints[(checkpoints > feito) & (checkpoints <= feito + m)]:
             j = k - feito - 1
