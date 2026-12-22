@@ -7,6 +7,14 @@ Lista do que falta confirmar antes de usar os apps em obra. Ao resolver um item,
 - [ ] **Diferença aceita no índice de confiabilidade (β).** O app chama um método de suficiente quando a diferença para a referência é de até 0,10. É uma escolha deste projeto, sem fonte normativa.
   *Como resolver:* definir o valor que você quer defender em aula e nos artigos. Muda no grupo Critérios da tela.
 - [ ] **Valores nominais dos fatores parciais.** Sem valor informado, o app usa a média. Para a Fase 8, decidir quais valores característicos usar em cada parâmetro.
+- [ ] **Fator parcial do ângulo de atrito.** O app aplica o fator à tangente do ângulo. O curso não trata desse caso.
+  *Como resolver:* confirmar na norma que for a base da calibração da Fase 8.
+- [ ] **Nomes de variáveis do curso.** No pilar (4.1), D, L e W foram lidos como carga permanente, sobrecarga e vento. No problema 1 da prova, Y e Z foram lidos como tensão de escoamento e módulo resistente. É interpretação das letras e não muda os números.
+  *Como resolver:* conferir nos slides. Código: `geotecnia/exemplos_curso.py`.
+- [ ] **Muro, conjunto de verificações.** O método avançado de primeira ordem (FORM) só enxerga o modo de falha mais próximo e pode dar probabilidade de falha (pf) menor que a real.
+  *Como resolver:* os limites de sistema em série entram na Fase 6B. Até lá, use a referência por simulação.
+- [ ] **Busca do ponto de projeto com muitas variáveis.** A conferência usa 20 mil direções sorteadas e pode deixar passar um ponto mais próximo.
+  *Como resolver:* comparar sempre com a simulação.
 - [ ] **Teste no Windows:** executar `PROGRAMA_COMPARADOR.bat` e `ABRIR_CADERNO.bat`. Até aqui o app só foi usado em Linux.
 
 ## Fase 4: Monte Carlo de cenários
@@ -40,3 +48,7 @@ Os valores abaixo vieram de fontes secundárias, não do texto das normas.
 
 - [ ] **NBR 6122:** conferir na edição vigente os fatores usados na verificação, que também vieram de fontes secundárias. Detalhes em [fase3/app_aoki.md](fase3/app_aoki.md).
 - [ ] **Viés do método:** trocar os valores publicados pelos das provas de carga próprias, se houver.
+
+## Fase 0: curso
+
+- [ ] **Vídeos 8.4 e 12.3.** Podem explicar os dois resultados que não foram reproduzidos: o índice de confiabilidade (β) do código antigo de Xangai e o gráfico da viga. Detalhes em `testes/casos_validacao.yaml`.
