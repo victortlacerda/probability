@@ -69,3 +69,11 @@ Os valores abaixo vieram de fontes secundárias, não do texto das normas.
 ## Fase 0: curso
 
 - [ ] **Vídeos 8.4 e 12.3.** Podem explicar os dois resultados que não foram reproduzidos: o índice de confiabilidade (β) do código antigo de Xangai e o gráfico da viga. Detalhes em `testes/casos_validacao.yaml`.
+
+## Artigos das obras simuladas
+
+- [ ] **Hipóteses a substituir por dados:** erro do método na sapata (CV de 0,30), no empuxo passivo da cortina (CV de 0,15), escala de flutuação de 50 m nos blocos, espessura e saturação da camada rasa do talude e todos os custos.
+- [ ] **Muro sem erro de modelo.** A probabilidade de falha (pf) do deslizamento sai otimista até haver uma fonte para ele.
+- [ ] **Não calculados, por falta de módulo:** recalque de sapatas e estacas, deslocamento da cortina e estabilidade global do muro e da cortina (fases 2, 6, 8 e 9).
+- [ ] **NBR 6122, NBR 6118 e NBR 11682:** conferir na edição vigente os mínimos citados nos artigos.
+- [ ] **Superfície de resposta (Fase 10).** Aqui está só o núcleo dela, com uma segunda tentativa do FORM para superfícies curvas. Ao juntar com a versão completa da Fase 10, manter essa mudança em `nucleo/superficie_resposta.py`.

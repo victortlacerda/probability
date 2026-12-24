@@ -30,8 +30,10 @@ from .importancia import amostragem_importancia
 from .inverso import Raiz, conferir, custo_esperado, menor_que_atende
 from .momentos import fosm, pem
 from .monte_carlo import beta_de_pf, intervalo_clopper_pearson, monte_carlo, n_necessario
+from .planejamento import PLANOS, composto_central, estrela, planejar
 from .problema import FuncaoDesempenho, Problema, ResultadoMetodo, matriz_correlacao
 from .sistemas import correlacao_modos, g_paralelo, g_serie, paralelo, phi2, serie
+from .superficie_resposta import EstudoRSM, Superficie, superficie_resposta
 from .transformacao import Nataf, correlacao_nataf
 
 __version__ = "0.4.0"
@@ -48,4 +50,5 @@ __all__ = [
     "Motor", "Cenario", "ResultadoCenario", "ResultadoSaida", "CONJUNTO", "Formula",
     "comparar", "Comparacao", "Linha", "comparar_formas", "Forma", "fatores_parciais", "FatorParcial", "pf_exata_R_S", "superficie_2d",
     "menor_que_atende", "Raiz", "conferir", "custo_esperado",
+    "PLANOS", "composto_central", "estrela", "planejar", "EstudoRSM", "Superficie", "superficie_resposta",
 ]

@@ -17,3 +17,4 @@ curso/
 exemplos/saida/
 resultados/
 .pytest_cache/
+artigos/obras_simuladas/saida/*.html

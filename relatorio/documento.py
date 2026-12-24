@@ -30,12 +30,15 @@ class Documento:
     """Conteúdo do relatório, sem formatação.
 
     ``meta`` aceita empresa, autor, obra, local, data, ano e natureza (texto da folha de rosto).
+    ``artigo``: preenchido com ``titulo_en``, ``abstract`` e ``keywords``, troca a capa e as listas pela abertura de
+    artigo da NBR 6022 (título, autor, resumo e abstract na primeira página).
     """
 
     def __init__(self, titulo, subtitulo="", meta=None):
         self.titulo, self.subtitulo, self.meta = titulo, subtitulo, dict(meta or {})
         self.blocos, self.refs, self.siglas, self.simbolos = [], [], [], []
         self.resumo, self.palavras = "", []
+        self.artigo: dict | None = None
 
     def h(self, nivel, texto):
         """Título de seção; a numeração é automática."""
@@ -103,13 +106,28 @@ def _estrutura(doc):
     return saida, sumario, figs, tabs
 
 
+def _colunas_de_texto(linhas):
+    """Colunas com frases, que ficam alinhadas à esquerda; as de números ficam centradas."""
+    return {i for l in linhas for i, c in enumerate(l) if len(c) > 38} | {0}
+
+
+def _abertura(doc):
+    """Blocos da abertura de artigo: (estilo, texto)."""
+    a, m = doc.artigo, doc.meta
+    b = [("titulo", doc.titulo.upper()), ("centro", doc.subtitulo), ("centro", m.get("autor")), ("centro", ", ".join(x for x in (m.get("empresa"), m.get("local"), m.get("ano")) if x)),
+         ("secao", "RESUMO"), ("resumo", doc.resumo), ("resumo", f"**Palavras-chave**: {'; '.join(doc.palavras)}."),
+         ("titulo", a["titulo_en"].upper()), ("secao", "ABSTRACT"), ("resumo", a["abstract"]), ("resumo", f"**Keywords**: {'; '.join(a['keywords'])}.")]
+    return [(e, t) for e, t in b if t]
+
+
 def _partes(texto):
     """Alterna trechos normais e em negrito."""
     return [(t, bool(i % 2)) for i, t in enumerate(texto.split("**")) if t]
 
 
 def _marca(texto, tag="b"):
-    return "".join(f"<{tag}>{html.escape(t)}</{tag}>" if n else html.escape(t) for t, n in _partes(texto))
+    s = "".join(f"<{tag}>{html.escape(t)}</{tag}>" if n else html.escape(t) for t, n in _partes(texto))
+    return re.sub("[₀-₉]", lambda m: f"<sub>{ord(m[0]) - 0x2080}</sub>", s)  # a fonte do PDF não tem esses sinais
 
 
 def _rosto(doc):
@@ -171,21 +189,25 @@ def para_html(doc: Documento) -> str:
     blocos, sumario, figs, tabs = _estrutura(doc)
     e, m = html.escape, doc.meta
     out = [f"<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'><title>{e(doc.titulo)}</title><style>{CSS}</style></head><body>"]
+    if doc.artigo:
+        tag = {"titulo": "<h1 style='text-align:center'>{}</h1>", "centro": "<p style='text-align:center;text-indent:0'>{}</p>", "secao": "<h2 style='text-align:center'>{}</h2>", "resumo": "<p style='text-indent:0;line-height:1.15'>{}</p>"}
+        out += [tag[k].format(_marca(t)) for k, t in _abertura(doc)]
     rod = f"<div>{e(m.get('local') or '')}<br>{e(m.get('ano') or '')}</div>"
     tit = f"<span class=t>{e(doc.titulo)}</span>" + (f"<br>{e(doc.subtitulo)}" if doc.subtitulo else "")
-    out.append(f"<div class=capa><div class=t>{e(m.get('empresa') or m.get('autor') or '')}</div><div>{tit}</div>{rod}</div>")
-    out.append(f"<div class=capa><div class=t>{e(m.get('autor') or '')}</div><div>{tit}<p class=nat>{e(_rosto(doc))}</p></div>{rod}</div>")
-    if doc.resumo:
-        out.append(f"<div class=prelim><h1>Resumo</h1><p>{_marca(doc.resumo)}</p><p><b>Palavras-chave</b>: {e('; '.join(doc.palavras))}.</p></div>")
-    for nome, itens, rot in (("Lista de figuras", figs, "Figura"), ("Lista de tabelas", tabs, "Tabela")):
-        if itens:
-            out.append(f"<div class='prelim item'><h1>{nome}</h1>" + "".join(f"<p><a href='#{rot}{n}'>{rot} {n} – {e(t)}</a></p>" for n, t in itens) + "</div>")
-    for nome, itens in (("Lista de abreviaturas e siglas", doc.siglas), ("Lista de símbolos", doc.simbolos)):
-        if itens:
-            out.append(f"<div class='prelim siglas'><h1>{nome}</h1><table>" + "".join(
-                f"<tr><td><b>{e(a)}</b></td><td>{e(b)}: {e(c)}.</td></tr>" for a, b, c in itens) + "</table></div>")
-    out.append("<div class='prelim item'><h1>Sumário</h1>" + "".join(
-        f"<p class=n{nv}><a href='#s{i}'>{num} {e(t.upper() if nv == 1 else t)}</a></p>" for i, (nv, num, t) in enumerate(sumario)) + "</div>")
+    if not doc.artigo:
+        out.append(f"<div class=capa><div class=t>{e(m.get('empresa') or m.get('autor') or '')}</div><div>{tit}</div>{rod}</div>")
+        out.append(f"<div class=capa><div class=t>{e(m.get('autor') or '')}</div><div>{tit}<p class=nat>{e(_rosto(doc))}</p></div>{rod}</div>")
+        if doc.resumo:
+            out.append(f"<div class=prelim><h1>Resumo</h1><p>{_marca(doc.resumo)}</p><p><b>Palavras-chave</b>: {e('; '.join(doc.palavras))}.</p></div>")
+        for nome, itens, rot in (("Lista de figuras", figs, "Figura"), ("Lista de tabelas", tabs, "Tabela")):
+            if itens:
+                out.append(f"<div class='prelim item'><h1>{nome}</h1>" + "".join(f"<p><a href='#{rot}{n}'>{rot} {n} – {e(t)}</a></p>" for n, t in itens) + "</div>")
+        for nome, itens in (("Lista de abreviaturas e siglas", doc.siglas), ("Lista de símbolos", doc.simbolos)):
+            if itens:
+                out.append(f"<div class='prelim siglas'><h1>{nome}</h1><table>" + "".join(
+                    f"<tr><td><b>{e(a)}</b></td><td>{e(b)}: {e(c)}.</td></tr>" for a, b, c in itens) + "</table></div>")
+        out.append("<div class='prelim item'><h1>Sumário</h1>" + "".join(
+            f"<p class=n{nv}><a href='#s{i}'>{num} {e(t.upper() if nv == 1 else t)}</a></p>" for i, (nv, num, t) in enumerate(sumario)) + "</div>")
     k = 0
     for b in blocos:
         if b[0] == "h":
@@ -208,7 +230,7 @@ def para_html(doc: Documento) -> str:
         elif b[0] == "tab":
             _, n, cab, linhas, tit, nota, fonte, _l = b
             out.append(f"<p class=ident id=Tabela{n}>Tabela {n} – {e(tit)}</p><div class=rolagem><table><tr>" + "".join(f"<th>{e(c)}</th>" for c in cab) + "</tr>"
-                       + "".join("<tr>" + "".join(f"<td>{_marca(c)}</td>" for c in l) + "</tr>" for l in linhas)
+                       + "".join("<tr>" + "".join(f"<td style='text-align:left'>{_marca(c)}</td>" if i in _colunas_de_texto(linhas) else f"<td>{_marca(c)}</td>" for i, c in enumerate(l)) + "</tr>" for l in linhas)
                        + f"</table></div><p class=fonte>Fonte: {e(fonte)}.</p>" + (f"<p class=fonte>Nota: {e(nota)}</p>" if nota else "") + "<p></p>")
         elif b[0] == "img":
             _, n, png, leg, fonte = b
@@ -267,13 +289,14 @@ def para_pdf(doc: Documento) -> bytes:
         def afterFlowable(self, f):
             t = getattr(f, "_toc", None)
             if t:
-                chave = f"{t[0]}-{t[2][:60]}-{self.page}"
+                # só letras e números: apóstrofo ou vírgula na chave quebra o sumário do ReportLab
+                chave = f"{t[0]}-{re.sub(r'[^0-9A-Za-z]+', '_', t[2])[:60]}-{self.page}"
                 self.canv.bookmarkPage(chave)
                 self.notify(t[0], (t[1], t[2], self.page - 1, chave))  # a capa não conta
 
     def pagina(c, d):
         c.setFont("ABNT", 10)
-        c.drawRightString(A4[0] - 2 * cm, A4[1] - 2 * cm, str(d.page - 1))
+        c.drawRightString(A4[0] - 2 * cm, A4[1] - 2 * cm, str(d.page if doc.artigo else d.page - 1))
 
     quadro = lambda: Frame(3 * cm, 2 * cm, W, A4[1] - 5 * cm, 0, 0, 0, 0)
     b = io.BytesIO()
@@ -293,8 +316,8 @@ def para_pdf(doc: Documento) -> bytes:
         k = min(1, larg / w)
         return Image(io.BytesIO(png), w * k, h * k)
 
-    cima = lambda txt: Paragraph(e(txt).upper(), S("cb", fontName="ABNT-B", alignment=TA_CENTER))
-    titulo = [Paragraph(e(doc.titulo).upper(), S("tt", fontName="ABNT-B", fontSize=14, leading=21, alignment=TA_CENTER))]
+    cima = lambda txt: Paragraph(e(txt.upper()), S("cb", fontName="ABNT-B", alignment=TA_CENTER))
+    titulo = [Paragraph(e(doc.titulo.upper()), S("tt", fontName="ABNT-B", fontSize=14, leading=21, alignment=TA_CENTER))]
     if doc.subtitulo:
         titulo.append(Paragraph(e(doc.subtitulo), centro))
     pe = lambda: [Paragraph(e(m.get(k) or " "), centro) for k in ("local", "ano")]
@@ -306,24 +329,30 @@ def para_pdf(doc: Documento) -> bytes:
                                ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
         return [t, PageBreak()]
 
-    h = folha(m.get("empresa") or m.get("autor") or " ", titulo)
-    h += folha(m.get("autor") or " ", titulo + [Spacer(1, 40), Paragraph(e(_rosto(doc)), S("nat", leading=14, leftIndent=8 * cm, alignment=TA_JUSTIFY))])
-    if doc.resumo:
-        h += [Paragraph("RESUMO", pre), Paragraph(_marca(doc.resumo), S("res", alignment=TA_JUSTIFY)), Spacer(1, 12),
-              Paragraph(f"<b>Palavras-chave</b>: {e('; '.join(doc.palavras))}.", S("pc")), PageBreak()]
-    item = [S("item", leading=15, rightIndent=1 * cm, leftIndent=2.1 * cm, firstLineIndent=-2.1 * cm)]
-    if figs:
-        h += [Paragraph("LISTA DE FIGURAS", pre), toc("Figura", item), PageBreak()]
-    if tabs:
-        h += [Paragraph("LISTA DE TABELAS", pre), toc("Tabela", item), PageBreak()]
-    for nome, itens in (("LISTA DE ABREVIATURAS E SIGLAS", doc.siglas), ("LISTA DE SÍMBOLOS", doc.simbolos)):
-        if itens:
-            t = Table([[Paragraph(f"<b>{e(a)}</b>", esq), Paragraph(f"{e(x)}: {e(y)}.", S("sg", leading=14, spaceAfter=6))] for a, x, y in itens],
-                      colWidths=[3 * cm, 13 * cm])
-            t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
-            h += [Paragraph(nome, pre), t, PageBreak()]
-    niveis = [S(f"n{i}", leading=17, rightIndent=1 * cm, leftIndent=i * .5 * cm, fontName="ABNT-B" if i == 0 else "ABNT") for i in range(3)]
-    h += [Paragraph("SUMÁRIO", pre), toc("Secao", niveis), NextPageTemplate("texto"), PageBreak()]
+    if doc.artigo:
+        est = {"titulo": S("at", fontName="ABNT-B", leading=16, alignment=TA_CENTER, spaceBefore=10, spaceAfter=8), "centro": S("ac", leading=15, alignment=TA_CENTER),
+               "secao": S("as", fontName="ABNT-B", alignment=TA_CENTER, spaceBefore=10, keepWithNext=1), "resumo": S("ar", fontSize=11, leading=13.5, alignment=TA_JUSTIFY, spaceAfter=5)}
+        h = [Paragraph(_marca(t), est[k]) for k, t in _abertura(doc)]
+        d.pageTemplates = [d.pageTemplates[1]]
+    else:
+        h = folha(m.get("empresa") or m.get("autor") or " ", titulo)
+        h += folha(m.get("autor") or " ", titulo + [Spacer(1, 40), Paragraph(e(_rosto(doc)), S("nat", leading=14, leftIndent=8 * cm, alignment=TA_JUSTIFY))])
+        if doc.resumo:
+            h += [Paragraph("RESUMO", pre), Paragraph(_marca(doc.resumo), S("res", alignment=TA_JUSTIFY)), Spacer(1, 12),
+                  Paragraph(f"<b>Palavras-chave</b>: {e('; '.join(doc.palavras))}.", S("pc")), PageBreak()]
+        item = [S("item", leading=15, rightIndent=1 * cm, leftIndent=2.1 * cm, firstLineIndent=-2.1 * cm)]
+        if figs:
+            h += [Paragraph("LISTA DE FIGURAS", pre), toc("Figura", item), PageBreak()]
+        if tabs:
+            h += [Paragraph("LISTA DE TABELAS", pre), toc("Tabela", item), PageBreak()]
+        for nome, itens in (("LISTA DE ABREVIATURAS E SIGLAS", doc.siglas), ("LISTA DE SÍMBOLOS", doc.simbolos)):
+            if itens:
+                t = Table([[Paragraph(f"<b>{e(a)}</b>", esq), Paragraph(f"{e(x)}: {e(y)}.", S("sg", leading=14, spaceAfter=6))] for a, x, y in itens],
+                          colWidths=[3 * cm, 13 * cm])
+                t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
+                h += [Paragraph(nome, pre), t, PageBreak()]
+        niveis = [S(f"n{i}", leading=17, rightIndent=1 * cm, leftIndent=i * .5 * cm, fontName="ABNT-B" if i == 0 else "ABNT") for i in range(3)]
+        h += [Paragraph("SUMÁRIO", pre), toc("Secao", niveis), NextPageTemplate("texto"), PageBreak()]
 
     for x in blocos:
         if x[0] == "h":
@@ -331,7 +360,7 @@ def para_pdf(doc: Documento) -> bytes:
             h += [CondPageBreak(4 * cm), marca(Paragraph(e(t), hs[x[1]]), "Secao", x[1] - 1, e(t))]
         elif x[0] in ("ap", "refs"):
             t = "REFERÊNCIAS" if x[0] == "refs" else x[1].upper()
-            h += [PageBreak(), marca(Paragraph(e(t), hc), "Secao", 0, e(t))]
+            h += [Spacer(1, 18) if doc.artigo else PageBreak(), marca(Paragraph(e(t), hc), "Secao", 0, e(t))]
             if x[0] == "refs":
                 h += [Paragraph(_marca(r), esq) for r in x[1]]
         elif x[0] == "p":
@@ -345,7 +374,8 @@ def para_pdf(doc: Documento) -> bytes:
         elif x[0] == "tab":
             _, n, cab, linhas, tit, nota, fnt, larg = x
             larg = larg or [1] * len(cab)
-            linha = lambda l, neg=False: [Paragraph(f"<b>{e(c)}</b>" if neg else _marca(c), cel if i == 0 else celc) for i, c in enumerate(l)]
+            esqs = _colunas_de_texto(linhas)
+            linha = lambda l, neg=False: [Paragraph(f"<b>{e(c)}</b>" if neg else _marca(c), cel if i in esqs else celc) for i, c in enumerate(l)]
             t = Table([linha(cab, True)] + [linha(l) for l in linhas], colWidths=[W * v / sum(larg) for v in larg], repeatRows=1)
             t.setStyle(TableStyle([("LINEABOVE", (0, 0), (-1, 0), 1, colors.black), ("LINEBELOW", (0, 0), (-1, 0), .6, colors.black),
                                    ("LINEBELOW", (0, "splitlast"), (-1, "splitlast"), 1, colors.black), ("LINEBELOW", (0, -1), (-1, -1), 1, colors.black),
@@ -354,7 +384,7 @@ def para_pdf(doc: Documento) -> bytes:
             leg = f"Tabela {n} – {tit}"
             pecas = [marca(Paragraph(e(leg), ident), "Tabela", 0, e(leg)), t, Paragraph(f"Fonte: {e(fnt)}.", fonte)]
             if nota:
-                pecas.append(Paragraph(f"Nota: {e(nota)}", fonte))
+                pecas.append(Paragraph(f"Nota: {_marca(nota)}", fonte))
             h += ([KeepTogether(pecas)] if len(linhas) <= 14 else pecas) + [Spacer(1, 10)]
         elif x[0] == "img":
             from PIL import Image as Pil
@@ -404,7 +434,7 @@ def para_docx(doc: Documento) -> bytes:
             st.font.bold, st.font.italic = negrito, italico
 
     folha(d.sections[0])
-    d.sections[0]._sectPr.append(el("w:pgNumType", start="0"))  # a capa não conta
+    d.sections[0]._sectPr.append(el("w:pgNumType", start="1" if doc.artigo else "0"))  # a capa não conta
     d.settings.element.append(el("w:updateFields", val="true"))
     d.core_properties.title, d.core_properties.author, d.core_properties.language = doc.titulo, m.get("autor") or "", "pt-BR"
     n = d.styles["Normal"]
@@ -461,10 +491,11 @@ def para_docx(doc: Documento) -> bytes:
         t = d.add_table(rows=0, cols=len(prop))
         t.alignment, t.autofit = WD_TABLE_ALIGNMENT.CENTER, False
         larg = [Cm(16 * v / sum(prop)) for v in prop]
+        esqs = _colunas_de_texto(linhas)
         for k, l in enumerate(([cab] if cab else []) + linhas):
             for i, (c, txt) in enumerate(zip(t.add_row().cells, l)):
                 c.width = larg[i]
-                celula(c, txt, AL.LEFT if i == 0 or not cab else AL.CENTER, bool(cab) and k == 0, tam)
+                celula(c, txt, AL.LEFT if i in esqs or not cab else AL.CENTER, bool(cab) and k == 0, tam)
         for g, v in zip(t._tbl.tblGrid.findall(qn("w:gridCol")), larg):
             g.set(qn("w:w"), str(int(v.twips)))
         if cab:
@@ -481,40 +512,46 @@ def para_docx(doc: Documento) -> bytes:
                 r._tr.get_or_add_trPr().append(el("w:cantSplit", val="true"))
         return t
 
-    for topo, natureza in ((m.get("empresa") or m.get("autor") or "", None), (m.get("autor") or "", _rosto(doc))):
-        par(topo.upper(), AL.CENTER, neg=True).paragraph_format.space_after = Pt(200)
-        par(doc.titulo.upper(), AL.CENTER, 14, neg=True)
-        fim = par(doc.subtitulo, AL.CENTER)
-        if natureza:
-            fim.paragraph_format.space_after = Pt(30)
-            fim = par(natureza, esp=1.0)
-            fim.paragraph_format.left_indent = Cm(8)
-        fim.paragraph_format.space_after = Pt(150 if natureza else 220)
-        par(m.get("local") or "", AL.CENTER)
-        par(m.get("ano") or "", AL.CENTER)
-        d.add_page_break()
-    if doc.resumo:
-        prelim("RESUMO")
-        par(doc.resumo).paragraph_format.space_after = Pt(12)
-        par(f"**Palavras-chave**: {'; '.join(doc.palavras)}.")
-        d.add_page_break()
-    for nome, itens, rot in (("LISTA DE FIGURAS", figs, "Figura"), ("LISTA DE TABELAS", tabs, "Tabela")):
-        if itens:
-            prelim(nome)
-            campo(par(al=AL.LEFT), f'TOC \\h \\z \\c "{rot}"', "Clique com o botão direito e escolha Atualizar campo.")
+    if doc.artigo:
+        for k, t in _abertura(doc):
+            q = par(t, AL.JUSTIFY if k == "resumo" else AL.CENTER, 11 if k == "resumo" else None, neg=k in ("titulo", "secao"), esp=1.0, segue=k in ("titulo", "secao"))
+            q.paragraph_format.space_before, q.paragraph_format.space_after = Pt(10 if k in ("titulo", "secao") else 0), Pt(6)
+    else:
+        for topo, natureza in ((m.get("empresa") or m.get("autor") or "", None), (m.get("autor") or "", _rosto(doc))):
+            par(topo.upper(), AL.CENTER, neg=True).paragraph_format.space_after = Pt(200)
+            par(doc.titulo.upper(), AL.CENTER, 14, neg=True)
+            fim = par(doc.subtitulo, AL.CENTER)
+            if natureza:
+                fim.paragraph_format.space_after = Pt(30)
+                fim = par(natureza, esp=1.0)
+                fim.paragraph_format.left_indent = Cm(8)
+            fim.paragraph_format.space_after = Pt(150 if natureza else 220)
+            par(m.get("local") or "", AL.CENTER)
+            par(m.get("ano") or "", AL.CENTER)
             d.add_page_break()
-    for nome, itens in (("LISTA DE ABREVIATURAS E SIGLAS", doc.siglas), ("LISTA DE SÍMBOLOS", doc.simbolos)):
-        if itens:
-            prelim(nome)
-            grade([[f"**{a}**", f"{b}: {c}."] for a, b, c in itens], [3, 13], tam=12)
+        if doc.resumo:
+            prelim("RESUMO")
+            par(doc.resumo).paragraph_format.space_after = Pt(12)
+            par(f"**Palavras-chave**: {'; '.join(doc.palavras)}.")
             d.add_page_break()
-    prelim("SUMÁRIO")
-    campo(par(al=AL.LEFT), 'TOC \\o "1-3" \\h \\z \\u', "Clique com o botão direito e escolha Atualizar campo.")
-    sec = d.add_section(WD_SECTION.NEW_PAGE)
+        for nome, itens, rot in (("LISTA DE FIGURAS", figs, "Figura"), ("LISTA DE TABELAS", tabs, "Tabela")):
+            if itens:
+                prelim(nome)
+                campo(par(al=AL.LEFT), f'TOC \\h \\z \\c "{rot}"', "Clique com o botão direito e escolha Atualizar campo.")
+                d.add_page_break()
+        for nome, itens in (("LISTA DE ABREVIATURAS E SIGLAS", doc.siglas), ("LISTA DE SÍMBOLOS", doc.simbolos)):
+            if itens:
+                prelim(nome)
+                grade([[f"**{a}**", f"{b}: {c}."] for a, b, c in itens], [3, 13], tam=12)
+                d.add_page_break()
+        prelim("SUMÁRIO")
+        campo(par(al=AL.LEFT), 'TOC \\o "1-3" \\h \\z \\u', "Clique com o botão direito e escolha Atualizar campo.")
+    sec = d.sections[0] if doc.artigo else d.add_section(WD_SECTION.NEW_PAGE)
     folha(sec)
     for x in sec._sectPr.findall(qn("w:pgNumType")):
         sec._sectPr.remove(x)
-    sec.header.is_linked_to_previous = False
+    if not doc.artigo:
+        sec.header.is_linked_to_previous = False
     cab = sec.header.paragraphs[0]
     cab.alignment = AL.RIGHT
     campo(cab, "PAGE", "1")
@@ -534,7 +571,7 @@ def para_docx(doc: Documento) -> bytes:
             d.add_heading(f"{x[2]} {x[3].upper() if x[1] == 1 else x[3]}", x[1])
         elif x[0] in ("ap", "refs"):
             p = d.add_heading("REFERÊNCIAS" if x[0] == "refs" else x[1].upper(), 1)
-            p.alignment, p.paragraph_format.page_break_before = AL.CENTER, True
+            p.alignment, p.paragraph_format.page_break_before = AL.CENTER, not doc.artigo
             for r in x[1] if x[0] == "refs" else ():
                 par(r, AL.LEFT, esp=1.0).paragraph_format.space_after = Pt(12)
         elif x[0] == "p":

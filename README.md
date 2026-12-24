@@ -98,3 +98,7 @@ No Windows, dois cliques em `instalar.bat` e depois em `rodar_testes.bat`. Ou, n
 pip install -e ".[dev]"
 pytest
 ```
+
+## Artigos das obras simuladas
+
+Dois cliques em `GERAR_ARTIGOS_OBRAS.bat` refazem os cálculos e geram cinco artigos em PDF, Word e HTML, em [`artigos/obras_simuladas/saida`](artigos/obras_simuladas/saida): sapatas, estacas, muro de arrimo, cortina de estacas e talude. O motor da cortina em balanço está em `geotecnia/cortinas.py`.
